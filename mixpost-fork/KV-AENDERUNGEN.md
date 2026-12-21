@@ -32,3 +32,8 @@ Alles, was für den KV Emsland geändert wurde – wichtig für spätere Mixpost
 - Pages/Posts/CreateEdit.vue – Bereich „Project files“
 - Components/Post/PostItem.vue – 📎 Anzahl Projektdateien
 - neu: Components/Kv/KvProjectFiles.vue, Components/Media/MediaCloud.vue
+
+## Status Draft / Scheduled / Published (21.12.2026)
+- src/Commands/RunScheduledPosts.php – nur Beiträge mit verbundenen Konten automatisch veröffentlichen
+- Pages/Posts/CreateEdit.vue – Hinweistext bei geposteten Beiträgen
+- Components/Kv/KvPostActions.vue – nach „Mark as posted“/„Not posted“ neu laden

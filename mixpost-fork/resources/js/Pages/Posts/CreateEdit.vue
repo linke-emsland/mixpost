@@ -227,7 +227,7 @@ watch(
 
             <div class="w-full row-px row-py">
               <Alert v-if="isInHistory" :closeable="false" class="mb-base">
-                Posts in history cannot be edited.
+                This post is marked as posted. Click "Not posted" below to edit it again.
               </Alert>
 
               <Alert v-if="isScheduleProcessing" :closeable="false" variant="warning" class="mb-base">

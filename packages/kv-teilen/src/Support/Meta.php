@@ -36,7 +36,7 @@ class Meta
             'calendar_path' => $status?->kalender_pfad,
             'calendar_url' => Kalender::url($status?->kalender_pfad),
             'series' => $status?->serie_id ? Serie::whereKey($status->serie_id)->value('name') : null,
-            'posted' => $status?->erledigt_at !== null && $status !== null,
+            'posted' => $post->isPublished(),
             'cloud_files' => (int) ($status?->cloud_anzahl ?? 0),
             'profiles' => Profile::fuerPost($post->id)->map->kurz()->values()->all(),
         ];

@@ -25,6 +25,8 @@ class RunScheduledPosts extends Command
         Post::with('accounts')
             ->where('status', PostStatus::SCHEDULED->value)
             ->where('schedule_status', PostScheduleStatus::PENDING->value)
+            // KV Emsland: Beiträge ohne verbundene Konten werden von Hand geteilt – nie automatisch „veröffentlichen“
+            ->whereHas('accounts')
             ->where('scheduled_at', '<=', Carbon::now()->utc())
             ->each(function (Post $post) {
                 (new PublishPost)($post);

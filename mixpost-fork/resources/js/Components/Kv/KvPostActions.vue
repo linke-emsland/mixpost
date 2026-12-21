@@ -2,7 +2,7 @@
 // KV Emsland: replaces "Schedule". Share now = copy caption, then open the system share dialog
 // ("Teilen in …") with all images, so the post goes out from the phone/PC directly to Instagram.
 import { computed, onUnmounted, ref, watch } from 'vue'
-import { usePage } from '@inertiajs/vue3'
+import { usePage, router } from '@inertiajs/vue3'
 import { debounce } from 'lodash'
 import { copyText, htmlToText, useKvPost } from '@/Composables/useKv'
 import useNotifications from '@/Composables/useNotifications'
@@ -153,6 +153,8 @@ const togglePosted = async value => {
   try {
     await kv.setPosted(value)
     postedDialog.value = false
+    // Status changed (Published locks the editor) – reload the post
+    router.reload()
   } catch (e) {
     notify('error', e)
   }

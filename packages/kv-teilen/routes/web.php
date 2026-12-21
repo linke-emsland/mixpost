@@ -58,6 +58,8 @@ Route::middleware(['web', MixpostAuth::class])
     });
 
 // API für n8n
-Route::middleware(['throttle:30,1', ApiToken::class])
-    ->post('api/kv/ideen', [IdeenApiController::class, 'store'])
-    ->name('kv.api.ideen');
+Route::middleware(['throttle:60,1', ApiToken::class])->group(function () {
+    Route::post('api/kv/ideen', [IdeenApiController::class, 'store'])->name('kv.api.ideen');
+    Route::get('api/kv/beitraege/{id}', [IdeenApiController::class, 'show'])->name('kv.api.beitraege.show');
+    Route::patch('api/kv/beitraege/{id}', [IdeenApiController::class, 'update'])->name('kv.api.beitraege.update');
+});

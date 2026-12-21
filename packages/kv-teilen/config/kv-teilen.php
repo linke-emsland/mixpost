@@ -17,14 +17,15 @@ return [
     // (z. B. wenn der Server kurz aus war). Ältere Termine werden ignoriert.
     'termin_nachholen_minuten' => (int) env('KV_TERMIN_NACHHOLEN_MINUTEN', 360),
 
+    // So viele Stunden nach dem Termin wird nachgefragt, ob der Beitrag gepostet wurde (0 = aus).
+    'nachfrage_stunden' => (int) env('KV_NACHFRAGE_STUNDEN', 24),
+
     // Token, mit dem n8n die Ideen-API aufruft (Header "Authorization: Bearer <token>"). Leer = API aus.
     'api_token' => env('KV_API_TOKEN', ''),
 
     // Tag, den neue Ideen aus dem Formular bekommen.
     'ideen_tag' => env('KV_IDEEN_TAG', 'Idee'),
 
-    // Tag, den ein Beitrag bekommt, wenn er als gepostet markiert wird.
-    'erledigt_tag' => env('KV_ERLEDIGT_TAG', 'Gepostet'),
 
     // Sharepic-Tool (linke-calendar, /insta)
     'kalender_url' => rtrim(env('KV_KALENDER_URL', 'https://kalender.dielinke-emsland.de'), '/'),

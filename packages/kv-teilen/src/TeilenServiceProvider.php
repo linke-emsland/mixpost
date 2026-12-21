@@ -22,6 +22,26 @@ class TeilenServiceProvider extends ServiceProvider
         $this->loadRoutesFrom(__DIR__.'/../routes/web.php');
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
 
+        // Draft = ohne Termin, Scheduled = mit Termin, Published = von Hand als gepostet markiert.
+        // Gilt für alle Beiträge ohne verbundene Konten – egal ob Editor, API, Serie oder Kalender.
+        \Inovector\Mixpost\Models\Post::saving(function (\Inovector\Mixpost\Models\Post $post) {
+            $status = $post->status instanceof \Inovector\Mixpost\Enums\PostStatus
+                ? $post->status
+                : \Inovector\Mixpost\Enums\PostStatus::tryFrom((int) $post->status);
+
+            if (in_array($status, [\Inovector\Mixpost\Enums\PostStatus::PUBLISHED, \Inovector\Mixpost\Enums\PostStatus::FAILED], true)) {
+                return;
+            }
+
+            if ($post->exists && $post->accounts()->exists()) {
+                return; // echte Konten: Mixpost entscheidet selbst
+            }
+
+            $post->status = $post->scheduled_at
+                ? \Inovector\Mixpost\Enums\PostStatus::SCHEDULED
+                : \Inovector\Mixpost\Enums\PostStatus::DRAFT;
+        });
+
         if ($this->app->runningInConsole()) {
             $this->commands([Benachrichtigungen::class, Serien::class, CloudPruefen::class]);
         }

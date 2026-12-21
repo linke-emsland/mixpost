@@ -31,8 +31,13 @@ Der erste Build dauert ein paar Minuten (Node lädt die Pakete für die Oberflä
   - Erstes Profil = Hauptprofil (postet, seine Telegram-Gruppe bekommt die Nachrichten), weitere = Collab.
   - Bild anklicken → groß, rechts daneben Kommentare zu genau diesem Bild.
   - Unten: *Update group*, *Mark as posted*, *Copy caption*, *Share now* (bei Collab erst ein Hinweis, welche Profile einzuladen sind).
-- **Erinnerungen** (jede Minute geprüft, nur Beiträge mit Due date, die nicht als gepostet markiert sind):
-  Vorwarnung `KV_VORWARNUNG_MINUTEN` vorher und „Jetzt posten“ zum Termin. Termin verschoben → neue Erinnerung.
+- **Status** (links unter Posts):
+  *Drafts* = Ideen ohne Due date · *Scheduled* = mit Due date, noch nicht gepostet · *Published* = als gepostet markiert.
+  Mixpost setzt Draft/Scheduled automatisch nach dem Datum. „Mark as posted“ verschiebt nach Published und sperrt
+  den Beitrag; „Not posted“ holt ihn zurück. Mixpost veröffentlicht nichts von selbst.
+- **Erinnerungen** (jede Minute geprüft, nur *Scheduled*): Vorwarnung `KV_VORWARNUNG_MINUTEN` vorher,
+  „Jetzt posten“ zum Termin und `KV_NACHFRAGE_STUNDEN` (24) danach die Nachfrage „Wurde der Beitrag gepostet?“,
+  falls er bis dahin nicht als gepostet markiert ist. Termin verschoben → alles beginnt neu.
 - **Titel** (intern): steht in Liste, Kalender, Kopfzeile und in den Telegram-Nachrichten.
 - **New post** fragt zuerst: *Regular post* oder *Event post*. Beim Event post nur die Zetkin-ID
   (oder den Zetkin-/Kalender-Link) eintragen – der Editor zeigt das Sharepic-Tool
@@ -61,7 +66,7 @@ Der erste Build dauert ein paar Minuten (Node lädt die Pakete für die Oberflä
 Alle Ereignisse gehen als `POST` (JSON) an `KV_N8N_WEBHOOK_URL`, Header `X-KV-Secret`:
 
     {
-      "ereignis": "update | vorwarnung | termin | erledigt | kommentar",
+      "ereignis": "update | vorwarnung | termin | nachfrage | erledigt | kommentar | cloud_voll",
       "gruppe":   "<Telegram-Gruppe des Hauptprofils, sonst KV_TELEGRAM_GRUPPE>",
       "text":     "fertiger Nachrichtentext inkl. Link in den Editor",
       "link":     "http://…/posts/<id>",
@@ -74,19 +79,47 @@ n8n schickt nur `text` an `gruppe`. Vorlage: `n8n/1-mixpost-an-telegram.json`.
 Nach Änderungen an `.env`: `docker compose up -d`.
 Adresse des Sharepic-Tools: `KV_KALENDER_URL` (Standard: https://kalender.dielinke-emsland.de).
 
-## Ideen-API (n8n → Mixpost)
+## API für n8n
+
+Alle Aufrufe mit Header `Authorization: Bearer <KV_API_TOKEN>`.
+
+| Aufruf | Zweck |
+|---|---|
+| `POST /api/kv/ideen` | Beitrag anlegen. Gibt es die `extern_id` schon, wird dieser Beitrag aktualisiert. |
+| `GET /api/kv/beitraege/{id}` | Beitrag lesen – `{id}` = Mixpost-ID oder `extern_id` |
+| `PATCH /api/kv/beitraege/{id}` | Beitrag ändern – nur die mitgeschickten Felder |
+
+Felder: `art` (`normal` / `termin`), `event` (Zetkin-ID oder -Link), `text` (Pflicht nur bei regulären
+Beiträgen beim Anlegen), `titel`, `termin` (Due date, `""` = entfernen), `profile` (Handles, erstes =
+Hauptprofil), `tags`, `vorwarnung_minuten`, `notiz` + `name` (als Kommentar), `extern_id`.
+
+Beispiel offene Fraktionssitzung – Event post 2 Tage vor der Sitzung, Vorwarnung 4 Stunden vorher:
 
     POST /api/kv/ideen
-    Authorization: Bearer <KV_API_TOKEN>
-    { "titel": "…", "text": "…", "termin": "2027-01-12 18:00", "name": "…", "notiz": "…",
-      "tags": ["Idee"], "profile": ["die.linke.lingen"] }
+    {
+      "art": "termin",
+      "event": "32763",
+      "titel": "Offene Fraktionssitzung Lingen",
+      "termin": "2027-02-06 18:00",
+      "profile": ["die.linke.lingen"],
+      "tags": ["Fraktion"],
+      "vorwarnung_minuten": 240,
+      "extern_id": "fraktionssitzung-lingen-2027-02"
+    }
 
-Nur `text` ist Pflicht. Lokal testen:
+Sitzung verschoben:
+
+    PATCH /api/kv/beitraege/fraktionssitzung-lingen-2027-02
+    { "termin": "2027-02-13 18:00", "notiz": "Sitzung um eine Woche verschoben" }
+
+Die Antwort enthält u. a. `uuid`, `link` (Editor), `kalender_url` und `neu` (true = neu angelegt).
+
+Lokal testen:
 
     $t = (Select-String '^KV_API_TOKEN=' .env).Line.Split('=',2)[1]
     Invoke-RestMethod -Method Post -Uri http://localhost:9000/api/kv/ideen `
       -Headers @{ Authorization = "Bearer $t" } -ContentType 'application/json; charset=utf-8' `
-      -Body '{"text":"Testidee vom PC","termin":"2026-12-21 19:00","name":"Manuel","profile":["die.linke.lingen"]}'
+      -Body '{"art":"termin","event":"32763","titel":"Test Fraktionssitzung","termin":"2027-02-06 18:00","profile":["die.linke.lingen"],"extern_id":"test-fraktion-1"}'
 
 ## Mixpost-Update später
 

@@ -6,7 +6,8 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Inovector\Mixpost\Models\Post;
-use Inovector\Mixpost\Models\Tag;
+use Inovector\Mixpost\Enums\PostScheduleStatus;
+use Inovector\Mixpost\Enums\PostStatus;
 use KvEmsland\MixpostTeilen\Models\Beitragsstatus;
 use KvEmsland\MixpostTeilen\Models\Kommentar;
 use KvEmsland\MixpostTeilen\Support\Beitrag;
@@ -41,7 +42,7 @@ class BeitragController extends Controller
 
         return response()->json([
             'kommentare' => Kommentar::where('post_id', $p->id)->orderBy('created_at')->get()->map(fn ($k) => $this->kommentarDaten($k)),
-            'gepostet' => $status?->erledigt_at !== null,
+            'gepostet' => $p->isPublished(),
             'gepostet_von' => $status?->erledigt_von,
             'n8n_aktiv' => N8n::aktiv(),
         ]);
@@ -104,7 +105,7 @@ class BeitragController extends Controller
         return response()->json(['ok' => $ok, 'message' => $ok ? 'Group has been notified.' : 'Could not reach n8n (see logs).'], $ok ? 200 : 502);
     }
 
-    /** Button „Mark as posted“ / „Not posted“. */
+    /** Button „Mark as posted“ / „Not posted“: verschiebt nach Published bzw. zurück nach Scheduled/Draft. */
     public function gepostet(Request $request, string $post): JsonResponse
     {
         $daten = $request->validate(['gepostet' => ['required', 'boolean']]);
@@ -112,24 +113,22 @@ class BeitragController extends Controller
         $p = $this->finde($post);
         $b = new Beitrag($p);
         $status = Beitragsstatus::fuer($p->id);
-        $tagName = (string) config('kv-teilen.erledigt_tag');
         $name = (string) (auth()->user()->name ?? '');
 
         if (! $daten['gepostet']) {
             $status->update(['erledigt_at' => null, 'erledigt_von' => null]);
-            if ($tagName !== '' && $tag = Tag::where('name', $tagName)->first()) {
-                $p->tags()->detach($tag->id);
-            }
+
+            // Zurück aus „Published“ – die Status-Regel macht daraus Scheduled (mit Termin) oder Draft
+            $p->status = PostStatus::DRAFT;
+            $p->published_at = null;
+            $p->schedule_status = PostScheduleStatus::PENDING;
+            $p->save();
 
             return response()->json(['gepostet' => false]);
         }
 
         $status->update(['erledigt_at' => now(), 'erledigt_von' => $name ?: null]);
-
-        if ($tagName !== '') {
-            $tag = Tag::firstOrCreate(['name' => $tagName], ['hex_color' => '16a34a']);
-            $p->tags()->syncWithoutDetaching([$tag->id]);
-        }
+        $p->setPublished();
 
         N8n::senden('erledigt', Texte::erledigt($b, $name), $b, ['von' => $name]);
 

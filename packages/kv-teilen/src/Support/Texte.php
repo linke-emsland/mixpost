@@ -57,6 +57,16 @@ class Texte
         return "📣 Jetzt posten{$auf}: „{$b->kurz()}“\n{$collab}{$wie}\n\n👉 {$b->link()}";
     }
 
+    public static function nachfrage(Beitrag $b): string
+    {
+        $auf = ($p = $b->profile()->first()) ? ' auf @'.$p->handle : '';
+
+        return "❓ Wurde der Beitrag „{$b->kurz()}“{$auf} tatsächlich gepostet?\n".
+            "Termin war {$b->terminText()}.\n\n".
+            "Wenn ja: bitte in Mixpost auf „Mark as posted“ klicken. Wenn nicht: jetzt nachholen oder den Termin verschieben.\n\n".
+            "👉 {$b->link()}";
+    }
+
     public static function erledigt(Beitrag $b, string $name): string
     {
         return "✅ „{$b->kurz()}“ ist gepostet".($name !== '' ? " (von {$name})" : '').'.';
