@@ -1,0 +1,50 @@
+<?php
+
+namespace KvEmsland\MixpostTeilen;
+
+use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Support\ServiceProvider;
+use Inertia\Inertia;
+use KvEmsland\MixpostTeilen\Commands\Benachrichtigungen;
+use KvEmsland\MixpostTeilen\Commands\CloudPruefen;
+use KvEmsland\MixpostTeilen\Commands\Serien;
+use KvEmsland\MixpostTeilen\Models\Profile;
+
+class TeilenServiceProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        $this->mergeConfigFrom(__DIR__.'/../config/kv-teilen.php', 'kv-teilen');
+    }
+
+    public function boot(): void
+    {
+        $this->loadRoutesFrom(__DIR__.'/../routes/web.php');
+        $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([Benachrichtigungen::class, Serien::class, CloudPruefen::class]);
+        }
+
+        // Für die Oberfläche auf jeder Seite verfügbar: alle Profile (ohne Telegram-Gruppe)
+        Inertia::share('kv', fn () => [
+            'profiles' => Profile::sortiert()->map(fn (Profile $p) => $p->kurz())->values(),
+            'stock_links' => [
+                ['name' => 'Unsplash', 'url' => 'https://unsplash.com', 'description' => 'Free photos'],
+                ['name' => 'Pexels', 'url' => 'https://www.pexels.com', 'description' => 'Free photos & videos'],
+                ['name' => 'Lissi', 'url' => 'https://lissi.die-linke.de', 'description' => 'Die Linke brand portal'],
+            ],
+            'cloud' => \KvEmsland\MixpostTeilen\Support\Cloud::aktiv(),
+            'calendar' => [
+                'url' => (string) config('kv-teilen.kalender_url'),
+                'areas' => config('kv-teilen.kalender_bereiche'),
+            ],
+        ]);
+
+        $this->callAfterResolving(Schedule::class, function (Schedule $schedule) {
+            $schedule->command('kv:benachrichtigungen')->everyMinute()->withoutOverlapping();
+            $schedule->command('kv:serien')->hourly()->withoutOverlapping();
+            $schedule->command('kv:cloud-pruefen')->weeklyOn(1, '09:00')->timezone(\KvEmsland\MixpostTeilen\Support\Beitrag::zeitzone());
+        });
+    }
+}

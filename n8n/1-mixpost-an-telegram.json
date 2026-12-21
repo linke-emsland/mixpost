@@ -1,0 +1,145 @@
+{
+  "name": "Mixpost → Telegram (KV Emsland)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "mixpost-kv",
+        "options": {}
+      },
+      "name": "Webhook von Mixpost",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "mixpost-kv"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.headers['x-kv-secret'] }}",
+              "value2": "HIER_KV_N8N_WEBHOOK_SECRET"
+            }
+          ]
+        }
+      },
+      "name": "Secret prüfen",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.body.gruppe }}",
+              "operation": "isNotEmpty"
+            }
+          ]
+        }
+      },
+      "name": "Gruppe angegeben?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        480,
+        -20
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.body.gruppe }}",
+        "text": "={{ $json.body.text }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "disable_web_page_preview": true
+        }
+      },
+      "name": "In Gruppe schicken",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        720,
+        -40
+      ]
+    },
+    {
+      "parameters": {},
+      "name": "Falsches Secret – ignorieren",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        480,
+        180
+      ]
+    },
+    {
+      "parameters": {},
+      "name": "Keine Gruppe – ignorieren",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        720,
+        140
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook von Mixpost": {
+      "main": [
+        [
+          {
+            "node": "Secret prüfen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Secret prüfen": {
+      "main": [
+        [
+          {
+            "node": "Gruppe angegeben?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Falsches Secret – ignorieren",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gruppe angegeben?": {
+      "main": [
+        [
+          {
+            "node": "In Gruppe schicken",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Keine Gruppe – ignorieren",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {}
+}

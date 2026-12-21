@@ -1,0 +1,23 @@
+# Geheimnisse – niemals ins Repo
+.env
+*.env
+!.env.example
+logindata.txt
+*login*.txt
+*passw*
+
+# Arbeits- und Hilfsordner
+inspect/
+_to_delete/
+
+# Gebautes / Abhängigkeiten
+mixpost-fork/node_modules/
+mixpost-fork/resources/dist/
+mixpost-fork/vendor/
+node_modules/
+vendor/
+
+# System
+.DS_Store
+Thumbs.db
+desktop.ini

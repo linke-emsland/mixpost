@@ -1,0 +1,112 @@
+{
+  "name": "Ideen-Formular → Mixpost (KV Emsland)",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Idee für Social Media",
+        "formDescription": "Deine Idee landet als Entwurf in der Beitragsplanung. Die Gruppe bekommt den Link.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Dein Name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Titel (kurz)",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Idee oder Beitragstext",
+              "fieldType": "textarea",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Wann soll es raus?",
+              "fieldType": "date"
+            },
+            {
+              "fieldLabel": "Hinweise, Quellen, Bildideen",
+              "fieldType": "textarea"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Formular",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "kv-ideen-formular"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://MIXPOST-ADRESSE:9000/api/kv/ideen",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer HIER_KV_API_TOKEN"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ titel: $json['Titel (kurz)'], text: $json['Idee oder Beitragstext'], name: $json['Dein Name'], termin: $json['Wann soll es raus?'] ? $json['Wann soll es raus?'] + ' 18:00' : null, notiz: $json['Hinweise, Quellen, Bildideen'] }) }}",
+        "options": {}
+      },
+      "name": "Entwurf in Mixpost anlegen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "HIER_TELEGRAM_GRUPPEN_ID",
+        "text": "=💡 Neue Idee von {{ $('Formular').item.json['Dein Name'] }}: „{{ $json.kurz }}“\nTermin: {{ $json.termin }}\n\n👉 {{ $json.link }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "name": "Gruppe informieren",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        480,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Formular": {
+      "main": [
+        [
+          {
+            "node": "Entwurf in Mixpost anlegen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Entwurf in Mixpost anlegen": {
+      "main": [
+        [
+          {
+            "node": "Gruppe informieren",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {}
+}

@@ -1,0 +1,22 @@
+{
+    "name": "kv-emsland/mixpost-teilen",
+    "description": "Erweiterung für Mixpost Lite: Beitragsseite mit Kommentaren und „Teilen in …“, Webhooks an n8n, API für Ideen",
+    "type": "library",
+    "license": "AGPL-3.0-or-later",
+    "require": {
+        "php": "^8.3",
+        "inovector/mixpost": "^3.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "KvEmsland\\MixpostTeilen\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "KvEmsland\\MixpostTeilen\\TeilenServiceProvider"
+            ]
+        }
+    }
+}

@@ -1,0 +1,138 @@
+<?php
+
+namespace KvEmsland\MixpostTeilen\Http\Controllers;
+
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Routing\Controller;
+use Inovector\Mixpost\Models\Post;
+use Inovector\Mixpost\Models\Tag;
+use KvEmsland\MixpostTeilen\Models\Beitragsstatus;
+use KvEmsland\MixpostTeilen\Models\Kommentar;
+use KvEmsland\MixpostTeilen\Support\Beitrag;
+use KvEmsland\MixpostTeilen\Support\N8n;
+use KvEmsland\MixpostTeilen\Support\Texte;
+
+/** JSON-Endpunkte für den Mixpost-Editor (nur eingeloggt). */
+class BeitragController extends Controller
+{
+    protected function finde(string $uuid): Post
+    {
+        return Post::where('uuid', $uuid)->firstOrFail();
+    }
+
+    protected function kommentarDaten(Kommentar $k): array
+    {
+        return [
+            'id' => $k->id,
+            'media_id' => $k->media_id ? (int) $k->media_id : null,
+            'name' => $k->name,
+            'text' => $k->text,
+            'zeit' => $k->created_at->tz(Beitrag::zeitzone())->format('d.m. H:i'),
+            'eigener' => $k->user_id !== null && (int) $k->user_id === (int) auth()->id(),
+        ];
+    }
+
+    /** Kommentare + Status in einem Rutsch. */
+    public function show(string $post): JsonResponse
+    {
+        $p = $this->finde($post);
+        $status = Beitragsstatus::where('post_id', $p->id)->first();
+
+        return response()->json([
+            'kommentare' => Kommentar::where('post_id', $p->id)->orderBy('created_at')->get()->map(fn ($k) => $this->kommentarDaten($k)),
+            'gepostet' => $status?->erledigt_at !== null,
+            'gepostet_von' => $status?->erledigt_von,
+            'n8n_aktiv' => N8n::aktiv(),
+        ]);
+    }
+
+    public function kommentar(Request $request, string $post): JsonResponse
+    {
+        $p = $this->finde($post);
+
+        $daten = $request->validate([
+            'text' => ['required', 'string', 'max:2000'],
+            'media_id' => ['nullable', 'integer'],
+            'gruppe' => ['nullable', 'boolean'],
+        ]);
+
+        $b = new Beitrag($p);
+
+        if (! empty($daten['media_id']) && ! $b->medien()->contains(fn ($m) => (int) $m->id === (int) $daten['media_id'])) {
+            abort(422, 'Image does not belong to this post.');
+        }
+
+        $k = Kommentar::create([
+            'post_id' => $p->id,
+            'media_id' => $daten['media_id'] ?? null,
+            'user_id' => auth()->id(),
+            'name' => (string) (auth()->user()->name ?? 'Unknown'),
+            'text' => trim($daten['text']),
+        ]);
+
+        $gesendet = null;
+        if (! empty($daten['gruppe'])) {
+            $gesendet = N8n::senden('kommentar', Texte::kommentar($b, $k->name, $k->text), $b, ['von' => $k->name]);
+        }
+
+        return response()->json(['kommentar' => $this->kommentarDaten($k), 'gesendet' => $gesendet]);
+    }
+
+    public function kommentarLoeschen(string $post, int $kommentar): JsonResponse
+    {
+        $p = $this->finde($post);
+        $k = Kommentar::where('post_id', $p->id)->findOrFail($kommentar);
+
+        abort_unless((int) $k->user_id === (int) auth()->id(), 403, 'Only your own comments can be deleted.');
+
+        $k->delete();
+
+        return response()->json(['ok' => true]);
+    }
+
+    /** Button „Update group“. */
+    public function update(Request $request, string $post): JsonResponse
+    {
+        $daten = $request->validate(['notiz' => ['nullable', 'string', 'max:1000']]);
+
+        $b = new Beitrag($this->finde($post));
+        $name = (string) (auth()->user()->name ?? '');
+
+        $ok = N8n::senden('update', Texte::update($b, $name, trim($daten['notiz'] ?? '')), $b, ['von' => $name]);
+
+        return response()->json(['ok' => $ok, 'message' => $ok ? 'Group has been notified.' : 'Could not reach n8n (see logs).'], $ok ? 200 : 502);
+    }
+
+    /** Button „Mark as posted“ / „Not posted“. */
+    public function gepostet(Request $request, string $post): JsonResponse
+    {
+        $daten = $request->validate(['gepostet' => ['required', 'boolean']]);
+
+        $p = $this->finde($post);
+        $b = new Beitrag($p);
+        $status = Beitragsstatus::fuer($p->id);
+        $tagName = (string) config('kv-teilen.erledigt_tag');
+        $name = (string) (auth()->user()->name ?? '');
+
+        if (! $daten['gepostet']) {
+            $status->update(['erledigt_at' => null, 'erledigt_von' => null]);
+            if ($tagName !== '' && $tag = Tag::where('name', $tagName)->first()) {
+                $p->tags()->detach($tag->id);
+            }
+
+            return response()->json(['gepostet' => false]);
+        }
+
+        $status->update(['erledigt_at' => now(), 'erledigt_von' => $name ?: null]);
+
+        if ($tagName !== '') {
+            $tag = Tag::firstOrCreate(['name' => $tagName], ['hex_color' => '16a34a']);
+            $p->tags()->syncWithoutDetaching([$tag->id]);
+        }
+
+        N8n::senden('erledigt', Texte::erledigt($b, $name), $b, ['von' => $name]);
+
+        return response()->json(['gepostet' => true, 'gepostet_von' => $name]);
+    }
+}

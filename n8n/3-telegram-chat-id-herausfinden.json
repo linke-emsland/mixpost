@@ -1,0 +1,83 @@
+{
+  "name": "Telegram: Chat-ID herausfinden (/chatid)",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "name": "Nachricht an den Bot",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "kv-chatid"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.message.text }}",
+              "operation": "startsWith",
+              "value2": "/chatid"
+            }
+          ]
+        }
+      },
+      "name": "Befehl /chatid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.message.chat.id }}",
+        "text": "=Chat-ID von „{{ $json.message.chat.title || $json.message.chat.first_name }}“:\n{{ $json.message.chat.id }}\n\nIn Mixpost unter Profiles beim passenden Profil eintragen (oder als KV_TELEGRAM_GRUPPE in der .env).",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "name": "Chat-ID antworten",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        480,
+        -20
+      ]
+    }
+  ],
+  "connections": {
+    "Nachricht an den Bot": {
+      "main": [
+        [
+          {
+            "node": "Befehl /chatid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Befehl /chatid?": {
+      "main": [
+        [
+          {
+            "node": "Chat-ID antworten",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "settings": {}
+}

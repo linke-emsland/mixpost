@@ -1,0 +1,63 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use Inovector\Mixpost\Http\Middleware\Auth as MixpostAuth;
+use Inovector\Mixpost\Http\Middleware\HandleInertiaRequests;
+use KvEmsland\MixpostTeilen\Http\Controllers\BeitragController;
+use KvEmsland\MixpostTeilen\Http\Controllers\CloudController;
+use KvEmsland\MixpostTeilen\Http\Controllers\IdeenApiController;
+use KvEmsland\MixpostTeilen\Http\Controllers\ProfilesController;
+use KvEmsland\MixpostTeilen\Http\Controllers\SerienController;
+use KvEmsland\MixpostTeilen\Http\Middleware\ApiToken;
+
+// Seite „Profiles“ (Instagram-Profile + Telegram-Gruppe)
+Route::middleware(['web', MixpostAuth::class, HandleInertiaRequests::class])
+    ->prefix('profiles')
+    ->name('kv.profiles.')
+    ->group(function () {
+        Route::get('/', [ProfilesController::class, 'index'])->name('index');
+        Route::post('/', [ProfilesController::class, 'store'])->name('store');
+        Route::post('sort', [ProfilesController::class, 'sort'])->name('sort');
+        Route::put('{profile}', [ProfilesController::class, 'update'])->whereNumber('profile')->name('update');
+        Route::delete('{profile}', [ProfilesController::class, 'destroy'])->whereNumber('profile')->name('delete');
+    });
+
+// Seite „Recurring posts“
+Route::middleware(['web', MixpostAuth::class, HandleInertiaRequests::class])
+    ->prefix('recurring')
+    ->name('kv.series.')
+    ->group(function () {
+        Route::get('/', [SerienController::class, 'index'])->name('index');
+        Route::post('/', [SerienController::class, 'store'])->name('store');
+        Route::put('{serie}', [SerienController::class, 'update'])->whereNumber('serie')->name('update');
+        Route::delete('{serie}', [SerienController::class, 'destroy'])->whereNumber('serie')->name('delete');
+    });
+
+// JSON für den Editor: Kommentare, Gruppe benachrichtigen, als gepostet markieren
+Route::middleware(['web', MixpostAuth::class])
+    ->prefix('kv/posts/{post}')
+    ->name('kv.posts.')
+    ->group(function () {
+        Route::get('/', [BeitragController::class, 'show'])->whereUuid('post')->name('show');
+        Route::post('comments', [BeitragController::class, 'kommentar'])->whereUuid('post')->middleware('throttle:30,1')->name('comments.store');
+        Route::delete('comments/{kommentar}', [BeitragController::class, 'kommentarLoeschen'])->whereUuid('post')->whereNumber('kommentar')->name('comments.delete');
+        Route::post('notify-group', [BeitragController::class, 'update'])->whereUuid('post')->middleware('throttle:6,1')->name('notify');
+        Route::post('posted', [BeitragController::class, 'gepostet'])->whereUuid('post')->name('posted');
+        Route::get('files', [CloudController::class, 'beitragDateien'])->whereUuid('post')->name('files');
+        Route::post('files/folder', [CloudController::class, 'beitragOrdner'])->whereUuid('post')->name('files.folder');
+        Route::delete('files', [CloudController::class, 'beitragLoeschen'])->whereUuid('post')->name('files.delete');
+    });
+
+// Media Library → Cloud
+Route::middleware(['web', MixpostAuth::class])
+    ->prefix('kv/cloud')
+    ->name('kv.cloud.')
+    ->group(function () {
+        Route::get('/', [CloudController::class, 'uebersicht'])->name('index');
+        Route::delete('/', [CloudController::class, 'loeschen'])->name('delete');
+    });
+
+// API für n8n
+Route::middleware(['throttle:30,1', ApiToken::class])
+    ->post('api/kv/ideen', [IdeenApiController::class, 'store'])
+    ->name('kv.api.ideen');

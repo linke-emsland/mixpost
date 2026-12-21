@@ -1,0 +1,21 @@
+<script setup>
+import { computed } from 'vue'
+import PrimaryButton from '../Button/PrimaryButton.vue'
+import ProStar from '../../Icons/ProStar.vue'
+import { UPSELL_CAMPAIGN, UPSELL_SURFACE, upsellUrl } from '@/Constants/Upsell'
+
+const props = defineProps({
+  placement: {
+    type: String,
+    default: 'unknown'
+  }
+})
+
+const href = computed(() =>
+  upsellUrl(UPSELL_CAMPAIGN.UPGRADE_PRO, props.placement, UPSELL_SURFACE.MODAL)
+)
+</script>
+<!-- KV Emsland: Pro ads removed -->
+<template>
+  <span v-if="false" />
+</template>

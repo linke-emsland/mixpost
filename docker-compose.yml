@@ -1,0 +1,52 @@
+# Mixpost Lite + KV-Erweiterung – lokal erreichbar unter http://localhost:9000 (Beitragsplanung: /teilen)
+services:
+  mixpost:
+    build: .
+    image: ghcr.io/linke-emsland/mixpost:latest
+    env_file:
+      - .env
+    ports:
+      - "9000:80"
+    volumes:
+      - storage:/var/www/html/storage/app
+      - logs:/var/www/html/storage/logs
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  mysql:
+    image: mysql/mysql-server:8.0
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE:?DB_DATABASE fehlt}
+      MYSQL_USER: ${DB_USERNAME:?DB_USERNAME fehlt}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD fehlt}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?DB_ROOT_PASSWORD fehlt}
+    volumes:
+      - mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      retries: 10
+      timeout: 5s
+    restart: unless-stopped
+
+  redis:
+    image: redis:latest
+    command: redis-server --appendonly yes --replica-read-only no
+    volumes:
+      - redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      retries: 5
+      timeout: 5s
+    restart: unless-stopped
+
+volumes:
+  storage:
+  logs:
+  mysql:
+  redis:

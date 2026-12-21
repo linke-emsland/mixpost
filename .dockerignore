@@ -1,0 +1,9 @@
+inspect
+_to_delete
+n8n
+.env
+*.md
+logindata.txt
+.git
+mixpost-fork/node_modules
+mixpost-fork/resources/dist
