@@ -3,8 +3,6 @@
 *.env
 !.env.example
 logindata.txt
-*login*.txt
-*passw*
 
 # Arbeits- und Hilfsordner
 inspect/
