@@ -19,6 +19,16 @@ class TeilenServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Hinter einem HTTPS-Proxy (Caddy) kommen Anfragen als http an.
+        // Beginnt APP_URL mit https://, werden alle Links mit https erzeugt
+        // und die Weiterleitungs-Header des Proxys akzeptiert. Lokal (http) ändert sich nichts.
+        if (str_starts_with((string) config('app.url'), 'https://')) {
+            \Illuminate\Support\Facades\URL::forceScheme('https');
+            if (method_exists(\Illuminate\Http\Middleware\TrustProxies::class, 'at')) {
+                \Illuminate\Http\Middleware\TrustProxies::at('*');
+            }
+        }
+
         $this->loadRoutesFrom(__DIR__.'/../routes/web.php');
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
 
