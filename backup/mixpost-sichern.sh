@@ -21,10 +21,11 @@ trap 'rm -f "$ZIEL"/db/*.tmp "$ZIEL"/medien/*.tmp' EXIT
 
 echo "[$(date '+%F %T')] Sicherung startet"
 
-# 1. Datenbank – das Passwort steht nur im mysql-Container, nicht auf der Kommandozeile
+# 1. Datenbank – als root, weil mysqldump für eine konsistente Momentaufnahme (--single-transaction)
+#    unter MySQL 8 das Recht RELOAD/FLUSH_TABLES braucht. Das Passwort steht nur im mysql-Container.
 db="$ZIEL/db/mixpost-db-$STEMPEL.sql.gz"
 docker compose exec -T mysql sh -c \
-  'MYSQL_PWD="$MYSQL_PASSWORD" exec mysqldump --single-transaction --quick --no-tablespaces -u"$MYSQL_USER" "$MYSQL_DATABASE"' \
+  'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" exec mysqldump --single-transaction --quick --no-tablespaces -uroot "$MYSQL_DATABASE"' \
   | gzip -9 > "$db.tmp"
 gzip -t "$db.tmp"
 # Ein leerer oder abgebrochener Dump endet nicht mit "Dump completed"
