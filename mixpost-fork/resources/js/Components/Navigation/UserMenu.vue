@@ -39,7 +39,7 @@ const { user } = useAuth()
 
       <MenuDelimiter />
 
-      <DropdownItem :href="route('mixpost.services.index')">
+      <DropdownItem v-if="$page.props.kv?.is_admin" :href="route('kv.users.index')">
         <template #icon>
           <BuildingOfficeIcon />
         </template>

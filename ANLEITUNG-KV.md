@@ -25,17 +25,21 @@ Der erste Build dauert ein paar Minuten (Node lädt die Pakete für die Oberflä
 
 ## Was es gibt
 
-- **Profiles** (links unter Configuration): Instagram-Profile mit der zuständigen Telegram-Gruppe.
-  Leer = Standardgruppe `KV_TELEGRAM_GRUPPE`. Die sechs KV-Profile sind schon angelegt.
+- **Profiles** (links unter Configuration): Instagram-Profile mit der zuständigen Telegram-Gruppe und
+  Vorwarnzeit in Stunden. Gruppe leer = Standardgruppe `KV_TELEGRAM_GRUPPE`, Vorwarnzeit leer = `KV_VORWARNUNG_MINUTEN`,
+  0 = keine Vorwarnung. Die sechs KV-Profile sind schon angelegt.
 - **Editor**: links Labels · Mitte Profile, Text + Bilder, Due date, Vorschau Instagram/Facebook · rechts Kommentare.
   - Erstes Profil = Hauptprofil (postet, seine Telegram-Gruppe bekommt die Nachrichten), weitere = Collab.
-  - Bild anklicken → groß, rechts daneben Kommentare zu genau diesem Bild.
+  - Bild anklicken → groß, rechts daneben Kommentare zu genau diesem Bild. Maus über dem Bild → Nummer und Dateiname.
+  - Vorschau zählt Zeichen (2.200) und Hashtags (Instagram erlaubt seit Dez. 2025 nur noch 5).
+  - Am Handy: Kommentare über das Sprechblasen-Symbol oben rechts (mit Anzahl), Schließen mit ×.
   - Unten: *Update group*, *Mark as posted*, *Copy caption*, *Share now* (bei Collab erst ein Hinweis, welche Profile einzuladen sind).
 - **Status** (links unter Posts):
   *Drafts* = Ideen ohne Due date · *Scheduled* = mit Due date, noch nicht gepostet · *Published* = als gepostet markiert.
   Mixpost setzt Draft/Scheduled automatisch nach dem Datum. „Mark as posted“ verschiebt nach Published und sperrt
   den Beitrag; „Not posted“ holt ihn zurück. Mixpost veröffentlicht nichts von selbst.
-- **Erinnerungen** (jede Minute geprüft, nur *Scheduled*): Vorwarnung `KV_VORWARNUNG_MINUTEN` vorher,
+- **Erinnerungen** (jede Minute geprüft, nur *Scheduled*): Vorwarnung vorher – eigene Zeit des Beitrags
+  (Serie/API), sonst die des Hauptprofils, sonst `KV_VORWARNUNG_MINUTEN`; der Editor zeigt beim Due date, welche gilt –,
   „Jetzt posten“ zum Termin und `KV_NACHFRAGE_STUNDEN` (24) danach die Nachfrage „Wurde der Beitrag gepostet?“,
   falls er bis dahin nicht als gepostet markiert ist. Termin verschoben → alles beginnt neu.
 - **Titel** (intern): steht in Liste, Kalender, Kopfzeile und in den Telegram-Nachrichten.
@@ -57,6 +61,11 @@ Der erste Build dauert ein paar Minuten (Node lädt die Pakete für die Oberflä
   Nachricht in die Standardgruppe.
 - **Kalender** zeigt jetzt auch Entwürfe (= alle unsere Beiträge mit Due date).
 - **Media Library**: Uploads; „Stock“ = Links zu Unsplash, Pexels, Lissi.
+- **Admin Console** (Benutzermenü oben rechts, nur für den Admin = zuerst angelegter Benutzer „kvemsland“,
+  oder die Adressen in `KV_ADMIN_EMAILS`): *Users*, *Status*, *Logs*, *Laravel Horizon*.
+  - *Users*: Liste; „Add user“ mit Vorname, Nachname, E-Mail; „New password“; „Delete“ (Beiträge bleiben).
+    Das Passwort wird zufällig erzeugt und **nur einmal** angezeigt („Copy login details“), gespeichert wird nur
+    der Hash. Persönlich oder privat weitergeben, nicht in eine Gruppe. Ändern unter *My Settings*.
 
 „Share now“ braucht **https** oder **localhost** und einen Browser mit Teilen-Dialog
 (Chrome/Edge unter Windows, Handy). Über `http://<IP>` gibt es eine Meldung, der Text wird trotzdem kopiert.
@@ -120,6 +129,41 @@ Lokal testen:
     Invoke-RestMethod -Method Post -Uri http://localhost:9000/api/kv/ideen `
       -Headers @{ Authorization = "Bearer $t" } -ContentType 'application/json; charset=utf-8' `
       -Body '{"art":"termin","event":"32763","titel":"Test Fraktionssitzung","termin":"2027-02-06 18:00","profile":["die.linke.lingen"],"extern_id":"test-fraktion-1"}'
+
+## Sicherung (Server)
+
+`backup/mixpost-sichern.sh` sichert jede Nacht die Datenbank (14 Tage) und die hochgeladenen Medien (7 Tage)
+nach `/opt/mixpost-backups`. Projektdateien liegen in der Parteicloud und sind nicht dabei.
+Die Sicherung liegt auf demselben Server – ab und zu eine Datenbank-Sicherung herunterladen
+(`scp netcup:/opt/mixpost-backups/db/<datei> .`).
+
+Einrichten (einmal, als root auf dem Server):
+
+    cat > /etc/systemd/system/mixpost-backup.service <<'EOT'
+    [Unit]
+    Description=Mixpost Sicherung
+    After=docker.service
+    [Service]
+    Type=oneshot
+    ExecStart=/bin/bash /opt/mixpost/backup/mixpost-sichern.sh
+    EOT
+    cat > /etc/systemd/system/mixpost-backup.timer <<'EOT'
+    [Unit]
+    Description=Mixpost Sicherung jede Nacht
+    [Timer]
+    OnCalendar=*-*-* 03:17
+    Persistent=true
+    [Install]
+    WantedBy=timers.target
+    EOT
+    systemctl daemon-reload && systemctl enable --now mixpost-backup.timer
+    systemctl start mixpost-backup.service && journalctl -u mixpost-backup -n 20   # sofort testen
+
+Zurückspielen (überschreibt die Datenbank!):
+
+    cd /opt/mixpost
+    zcat /opt/mixpost-backups/db/<datei>.sql.gz | docker compose exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_PASSWORD" mysql -u"$MYSQL_USER" "$MYSQL_DATABASE"'
+    docker compose exec -T mixpost tar xzf - -C /var/www/html/storage < /opt/mixpost-backups/medien/<datei>.tar.gz
 
 ## Mixpost-Update später
 

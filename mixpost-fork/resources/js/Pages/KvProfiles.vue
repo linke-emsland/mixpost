@@ -11,14 +11,30 @@ import useNotifications from '@/Composables/useNotifications'
 
 const props = defineProps({
   profiles: { type: Array, required: true },
-  standard_gruppe: { type: String, default: '' }
+  standard_gruppe: { type: String, default: '' },
+  standard_vorwarnung: { type: Number, default: 60 }
 })
+
+// Reminder in hours on the page, minutes on the server
+const toHours = minutes => (minutes === null || minutes === undefined || minutes === '' ? '' : minutes / 60)
+const toMinutes = hours => (hours === '' || hours === null || hours === undefined ? null : Math.round(Number(hours) * 60))
+const hoursLabel = minutes => {
+  const h = minutes / 60
+  return `${Number.isInteger(h) ? h : h.toFixed(1)} h`
+}
 
 const { notify } = useNotifications()
 
 const editing = ref(null)
-const edit = reactive({ name: '', handle: '', telegram_gruppe: '' })
-const add = reactive({ name: '', handle: '', telegram_gruppe: '' })
+const edit = reactive({ name: '', handle: '', telegram_gruppe: '', hours: '' })
+const add = reactive({ name: '', handle: '', telegram_gruppe: '', hours: '' })
+
+const payload = data => ({
+  name: data.name,
+  handle: data.handle,
+  telegram_gruppe: data.telegram_gruppe,
+  vorwarnung_minuten: toMinutes(data.hours)
+})
 
 const options = {
   preserveScroll: true,
@@ -27,17 +43,22 @@ const options = {
 
 const startEdit = profile => {
   editing.value = profile.id
-  Object.assign(edit, { name: profile.name, handle: profile.handle, telegram_gruppe: profile.telegram_gruppe || '' })
+  Object.assign(edit, {
+    name: profile.name,
+    handle: profile.handle,
+    telegram_gruppe: profile.telegram_gruppe || '',
+    hours: toHours(profile.vorwarnung_minuten)
+  })
 }
 
 const saveEdit = id => {
-  router.put(route('kv.profiles.update', { profile: id }), { ...edit }, { ...options, onSuccess: () => (editing.value = null) })
+  router.put(route('kv.profiles.update', { profile: id }), payload(edit), { ...options, onSuccess: () => (editing.value = null) })
 }
 
 const create = () => {
-  router.post(route('kv.profiles.store'), { ...add }, {
+  router.post(route('kv.profiles.store'), payload(add), {
     ...options,
-    onSuccess: () => Object.assign(add, { name: '', handle: '', telegram_gruppe: '' })
+    onSuccess: () => Object.assign(add, { name: '', handle: '', telegram_gruppe: '', hours: '' })
   })
 }
 
@@ -67,31 +88,44 @@ const move = (index, step) => {
         collaborators. Reminders and updates go to the Telegram group of the first profile; if it has none, to the
         default group
         <code class="rounded bg-container-neutral px-1">{{ standard_gruppe || 'KV_TELEGRAM_GRUPPE (not set)' }}</code>.
+        The reminder time of the first profile decides how early the group is reminded (default:
+        {{ hoursLabel(standard_vorwarnung) }}); recurring posts can set their own.
       </p>
 
       <div class="rounded-default border border-border bg-surface divide-y divide-border">
-        <div class="hidden md:grid grid-cols-[1fr_1fr_1fr_auto] gap-s px-m py-xs text-xs font-medium text-fg-neutral-secondary">
-          <span>Name</span><span>Instagram</span><span>Telegram group (chat ID)</span><span />
+        <div class="hidden md:grid grid-cols-[1fr_1fr_1fr_110px_auto] gap-s px-m py-xs text-xs font-medium text-fg-neutral-secondary">
+          <span>Name</span><span>Instagram</span><span>Telegram group (chat ID)</span><span>Reminder (h before)</span><span />
         </div>
 
         <div v-for="(profile, index) in profiles" :key="profile.id" class="px-m py-s">
-          <div v-if="editing === profile.id" class="grid md:grid-cols-[1fr_1fr_1fr_auto] gap-s items-center">
+          <div v-if="editing === profile.id" class="grid md:grid-cols-[1fr_1fr_1fr_110px_auto] gap-s items-center">
             <Input v-model="edit.name" placeholder="Name" />
             <Input v-model="edit.handle" placeholder="handle" />
             <Input v-model="edit.telegram_gruppe" placeholder="empty = default group" />
+            <Input v-model="edit.hours" type="number" min="0" max="336" step="0.5" :placeholder="`default ${hoursLabel(standard_vorwarnung)}`" />
             <div class="flex gap-xs">
               <PrimaryButton size="sm" @click="saveEdit(profile.id)">Save</PrimaryButton>
               <TertiaryButton size="sm" @click="editing = null">Cancel</TertiaryButton>
             </div>
           </div>
 
-          <div v-else class="grid md:grid-cols-[1fr_1fr_1fr_auto] gap-s items-center">
+          <div v-else class="grid md:grid-cols-[1fr_1fr_1fr_110px_auto] gap-s items-center">
             <span class="font-medium">{{ profile.name }}</span>
             <a :href="`https://www.instagram.com/${profile.handle}/`" target="_blank" rel="noopener" class="text-primary-600 hover:underline"
               >@{{ profile.handle }}</a
             >
             <span class="text-sm" :class="profile.telegram_gruppe ? '' : 'text-fg-neutral-secondary'">
               {{ profile.telegram_gruppe || 'default group' }}
+            </span>
+            <span class="text-sm" :class="profile.vorwarnung_minuten !== null ? '' : 'text-fg-neutral-secondary'">
+              <span class="md:hidden text-fg-neutral-secondary">Reminder: </span>
+              {{
+                profile.vorwarnung_minuten === null
+                  ? 'default (' + hoursLabel(standard_vorwarnung) + ')'
+                  : profile.vorwarnung_minuten === 0
+                    ? 'no reminder'
+                    : hoursLabel(profile.vorwarnung_minuten) + ' before'
+              }}
             </span>
             <div class="flex items-center gap-xxs">
               <TertiaryButton size="xs" :disabled="index === 0" aria-label="Move up" @click="move(index, -1)">↑</TertiaryButton>
@@ -102,10 +136,11 @@ const move = (index, step) => {
           </div>
         </div>
 
-        <form class="px-m py-s grid md:grid-cols-[1fr_1fr_1fr_auto] gap-s items-center bg-container-neutral/40" @submit.prevent="create">
+        <form class="px-m py-s grid md:grid-cols-[1fr_1fr_1fr_110px_auto] gap-s items-center bg-container-neutral/40" @submit.prevent="create">
           <Input v-model="add.name" placeholder="Name, e.g. Die Linke Haren" />
           <Input v-model="add.handle" placeholder="Instagram handle" />
           <Input v-model="add.telegram_gruppe" placeholder="Telegram chat ID (optional)" />
+          <Input v-model="add.hours" type="number" min="0" max="336" step="0.5" placeholder="Reminder h" />
           <PrimaryButton type="submit" size="sm" :disabled="!add.name || !add.handle">Add</PrimaryButton>
         </form>
       </div>

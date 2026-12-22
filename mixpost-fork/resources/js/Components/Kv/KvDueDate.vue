@@ -1,6 +1,7 @@
 <script setup>
 // KV Emsland: the post's due date (Mixpost's scheduled time of a draft). Reminders go out before it.
 import { computed, ref } from 'vue'
+import { usePage } from '@inertiajs/vue3'
 import { format, parseISO } from 'date-fns'
 import useSettings from '@/Composables/useSettings'
 import PickTime from '@/Components/Package/PickTime.vue'
@@ -11,7 +12,25 @@ import XIcon from '@/Icons/XMarkMini.vue'
 
 const props = defineProps({
   form: { type: Object, required: true },
-  disabled: { type: Boolean, default: false }
+  disabled: { type: Boolean, default: false },
+  // The post's own reminder time (recurring posts / API); null = the first profile's, else the default
+  reminderOverride: { type: Number, default: null }
+})
+
+const page = usePage()
+
+const reminderMinutes = computed(() => {
+  if (props.reminderOverride !== null && props.reminderOverride !== undefined) return props.reminderOverride
+  const main = (page.props.kv?.profiles || []).find(p => p.id === props.form.profiles?.[0])
+  if (main && main.reminder_minutes !== null && main.reminder_minutes !== undefined) return main.reminder_minutes
+  return page.props.kv?.reminder_default ?? 60
+})
+
+const reminderText = computed(() => {
+  const m = reminderMinutes.value
+  if (!m) return 'The group gets a message at this time.'
+  const lead = m < 60 ? `${m} min` : `${Number.isInteger(m / 60) ? m / 60 : (m / 60).toFixed(1)} h`
+  return `The group gets a reminder ${lead} before and a message at this time.`
 })
 
 const picker = ref(false)
@@ -48,7 +67,7 @@ const clear = () => {
         </template>
       </PureButton>
       <span class="text-xs text-fg-neutral-secondary">
-        {{ label ? 'The group gets a reminder before and at this time.' : 'Without a date there are no reminders.' }}
+        {{ label ? reminderText : 'Without a date there are no reminders.' }}
       </span>
     </div>
 

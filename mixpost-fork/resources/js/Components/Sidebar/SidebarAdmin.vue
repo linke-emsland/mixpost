@@ -4,12 +4,10 @@ import MenuItem from '@/Components/Sidebar/MenuItem.vue'
 import MenuGroupHeader from '@/Components/Sidebar/MenuGroupHeader.vue'
 import MenuGroupBody from '@/Components/Sidebar/MenuGroupBody.vue'
 import Slash from '@/Icons/Slash.vue'
-import ServerStackIcon from '@/Icons/ServerStack.vue'
-import CogIcon from '@/Icons/Cog.vue'
+import UsersIcon from '@/Icons/UserGroup.vue'
 import InformationCircleIcon from '@/Icons/InformationCircle.vue'
 import DocumentIcon from '@/Icons/Document.vue'
 import QueueListIcon from '@/Icons/QueueList.vue'
-import ProStar from '@/Icons/ProStar.vue'
 </script>
 <template>
   <div class="group/sidebar w-full h-full flex flex-col border-r border-border">
@@ -22,19 +20,13 @@ import ProStar from '@/Icons/ProStar.vue'
     </div>
 
     <div class="flex-1 min-h-0 flex flex-col overflow-y-auto px-base py-xs">
-      <MenuGroupHeader class="mt-xs mb-s">Configuration</MenuGroupHeader>
+      <MenuGroupHeader class="mt-xs mb-s">Team</MenuGroupHeader>
       <MenuGroupBody>
-        <MenuItem :url="route('mixpost.services.index')" :active="$page.component === 'Services'">
+        <MenuItem :url="route('kv.users.index')" :active="$page.component === 'KvUsers'">
           <template #icon>
-            <ServerStackIcon />
+            <UsersIcon />
           </template>
-          Services
-        </MenuItem>
-        <MenuItem :url="route('mixpost.settings.index')" :active="$page.component === 'Settings'">
-          <template #icon>
-            <CogIcon />
-          </template>
-          Settings
+          Users
         </MenuItem>
       </MenuGroupBody>
 
@@ -68,12 +60,6 @@ import ProStar from '@/Icons/ProStar.vue'
             <DocumentIcon />
           </template>
           Logs
-        </MenuItem>
-        <MenuItem :url="route('mixpost.upgrade')" :active="$page.component === 'Upgrade'">
-          <template #icon>
-            <ProStar class="text-primary-500" />
-          </template>
-          Upgrade to Pro
         </MenuItem>
       </MenuGroupBody>
     </div>

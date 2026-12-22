@@ -20,7 +20,7 @@ onUnmounted(() => {
 })
 </script>
 <template>
-  <div class="flex flex-row h-screen min-h-full">
+  <div class="flex flex-row h-dvh min-h-full">
     <template v-if="context.preloader">
       <Preloader :opacity="75" class="!z-20" />
     </template>

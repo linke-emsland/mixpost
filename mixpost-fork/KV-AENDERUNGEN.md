@@ -37,3 +37,18 @@ Alles, was für den KV Emsland geändert wurde – wichtig für spätere Mixpost
 - src/Commands/RunScheduledPosts.php – nur Beiträge mit verbundenen Konten automatisch veröffentlichen
 - Pages/Posts/CreateEdit.vue – Hinweistext bei geposteten Beiträgen
 - Components/Kv/KvPostActions.vue – nach „Mark as posted“/„Not posted“ neu laden
+
+## Upgrade 22.12.2026: Users, Admin Console, Mobilansicht
+- routes/web.php – Admin Console nur für den Admin (Middleware KvEmsland\…\NurAdmin), /admin → Users
+- Components/Sidebar/SidebarAdmin.vue – nur noch Users, Horizon, Status, Logs (Services, Settings, Pro raus)
+- Components/Navigation/UserMenu.vue – „Admin Console“ nur für den Admin, führt zu Users
+- Layouts/Default.vue, Layouts/Minimal.vue – h-dvh statt h-screen (Browserleiste am Handy)
+- resources/views/app.blade.php – viewport interactive-widget=resizes-content (Tastatur verkleinert die Seite)
+- Pages/Posts/CreateEdit.vue – Kommentare am Handy als Vollbild mit ×, Sprechblase mit Anzahl; „Saved“ am Handy nur als Punkt
+- Components/Kv/KvPostActions.vue – kurze Beschriftungen am Handy, „Posted by …“ nur ab md
+- Components/Kv/KvComments.vue – Abstand für den unteren Bildschirmrand
+- Components/Kv/KvDueDate.vue – zeigt die geltende Vorwarnzeit
+- Components/Kv/KvPreview.vue – Hashtag-Limit 5
+- Components/Post/PostMedia.vue – Tooltip mit Nummer + Dateiname
+- Pages/KvProfiles.vue – Spalte „Reminder (h before)“
+- neu: Pages/KvUsers.vue, Icons/UserGroup.vue

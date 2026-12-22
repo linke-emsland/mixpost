@@ -49,4 +49,7 @@ return [
 
     // Ab dieser Belegung (Prozent) geht einmal pro Woche eine Warnung in die Standardgruppe.
     'cloud_warnung_prozent' => (int) env('KV_CLOUD_WARNUNG_PROZENT', 90),
+
+    // Wer die Admin Console (Users, Status, Logs, Horizon) sieht. Leer = der zuerst angelegte Benutzer.
+    'admin_emails' => env('KV_ADMIN_EMAILS', ''),
 ];

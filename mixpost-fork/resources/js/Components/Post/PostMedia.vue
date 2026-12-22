@@ -74,7 +74,8 @@ const remove = id => {
 
         <div class="absolute inset-0 flex">
           <PureButton
-            aria-label="Preview"
+            v-tooltip="`${index + 1}. ${element.name}`"
+            :aria-label="`Preview ${element.name}`"
             class="grow cursor-pointer rounded-square!"
             @click="previewIndex = index"
           />

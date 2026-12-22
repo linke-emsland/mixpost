@@ -8,6 +8,8 @@ use KvEmsland\MixpostTeilen\Http\Controllers\CloudController;
 use KvEmsland\MixpostTeilen\Http\Controllers\IdeenApiController;
 use KvEmsland\MixpostTeilen\Http\Controllers\ProfilesController;
 use KvEmsland\MixpostTeilen\Http\Controllers\SerienController;
+use KvEmsland\MixpostTeilen\Http\Controllers\UsersController;
+use KvEmsland\MixpostTeilen\Http\Middleware\NurAdmin;
 use KvEmsland\MixpostTeilen\Http\Middleware\ApiToken;
 
 // Seite „Profiles“ (Instagram-Profile + Telegram-Gruppe)
@@ -31,6 +33,17 @@ Route::middleware(['web', MixpostAuth::class, HandleInertiaRequests::class])
         Route::post('/', [SerienController::class, 'store'])->name('store');
         Route::put('{serie}', [SerienController::class, 'update'])->whereNumber('serie')->name('update');
         Route::delete('{serie}', [SerienController::class, 'destroy'])->whereNumber('serie')->name('delete');
+    });
+
+// Admin Console → Users (nur Admin)
+Route::middleware(['web', MixpostAuth::class, HandleInertiaRequests::class, NurAdmin::class])
+    ->prefix('admin/users')
+    ->name('kv.users.')
+    ->group(function () {
+        Route::get('/', [UsersController::class, 'index'])->name('index');
+        Route::post('/', [UsersController::class, 'store'])->middleware('throttle:20,1')->name('store');
+        Route::post('{user}/password', [UsersController::class, 'passwortNeu'])->whereNumber('user')->middleware('throttle:20,1')->name('password');
+        Route::delete('{user}', [UsersController::class, 'destroy'])->whereNumber('user')->name('delete');
     });
 
 // JSON für den Editor: Kommentare, Gruppe benachrichtigen, als gepostet markieren

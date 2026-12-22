@@ -162,8 +162,9 @@ Route::middleware($middleware)
             }
         });
 
-        Route::prefix('admin')->group(function () {
-            Route::get('/', fn () => redirect()->route('mixpost.services.index'))->name('admin');
+        // KV Emsland: Admin Console only for the admin (kvemsland); it opens on the Users page
+        Route::prefix('admin')->middleware(\KvEmsland\MixpostTeilen\Http\Middleware\NurAdmin::class)->group(function () {
+            Route::get('/', fn () => redirect()->route('kv.users.index'))->name('admin');
 
             Route::prefix('settings')->name('settings.')->group(function () {
                 Route::get('/', [SettingsController::class, 'index'])->name('index');

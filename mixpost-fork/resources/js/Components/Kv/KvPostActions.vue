@@ -182,24 +182,34 @@ const notifyGroup = async () => {
 </script>
 <template>
   <div class="w-full flex items-center border-t border-border">
-    <div class="w-full px-base h-nav flex items-center justify-end gap-xs">
-      <div v-if="kv?.posted" class="mr-auto text-sm text-fg-success font-medium">
-        ✓ Posted{{ kv.postedBy ? ' by ' + kv.postedBy : '' }}
+    <!-- Short labels on phones, so the four buttons fit in one row -->
+    <div class="w-full px-s sm:px-base h-nav flex items-center justify-end gap-xxs sm:gap-xs whitespace-nowrap">
+      <div
+        v-if="kv?.posted"
+        class="mr-auto min-w-0 truncate text-sm text-fg-success font-medium"
+        :title="kv.postedBy ? 'Posted by ' + kv.postedBy : 'Posted'"
+      >
+        ✓<span class="hidden md:inline"> Posted{{ kv.postedBy ? ' by ' + kv.postedBy : '' }}</span>
       </div>
 
-      <TertiaryButton v-if="saved && kv.n8nActive" size="md" @click="groupDialog = true">
-        Update group
+      <TertiaryButton v-if="saved && kv.n8nActive" size="md" class="px-2.5! sm:px-4!" @click="groupDialog = true">
+        <span class="sm:hidden">Group</span><span class="hidden sm:inline">Update group</span>
       </TertiaryButton>
 
       <template v-if="saved">
-        <SecondaryButton v-if="!kv.posted" size="md" @click="togglePosted(true)">Mark as posted</SecondaryButton>
-        <SecondaryButton v-else size="md" @click="togglePosted(false)">Not posted</SecondaryButton>
+        <SecondaryButton v-if="!kv.posted" size="md" class="px-2.5! sm:px-4!" @click="togglePosted(true)">
+          <span class="sm:hidden">Posted</span><span class="hidden sm:inline">Mark as posted</span>
+        </SecondaryButton>
+        <SecondaryButton v-else size="md" class="px-2.5! sm:px-4!" @click="togglePosted(false)">Not posted</SecondaryButton>
       </template>
 
-      <SecondaryButton v-if="!calendarPost" size="md" :disabled="!body" @click="copyCaption">Copy caption</SecondaryButton>
+      <SecondaryButton v-if="!calendarPost" size="md" class="px-2.5! sm:px-4!" :disabled="!body" @click="copyCaption">
+        <span class="sm:hidden">Copy</span><span class="hidden sm:inline">Copy caption</span>
+      </SecondaryButton>
 
       <PrimaryButton
         size="md"
+        class="px-2.5! sm:px-4!"
         :disabled="sharing || (calendarPost ? !calendarUrl : !body && !media.length)"
         :is-loading="sharing"
         @click="shareNow"
@@ -207,7 +217,7 @@ const notifyGroup = async () => {
         <template #icon>
           <PaperAirplaneIcon />
         </template>
-        Share now
+        <span class="sm:hidden">Share</span><span class="hidden sm:inline">Share now</span>
       </PrimaryButton>
     </div>
 

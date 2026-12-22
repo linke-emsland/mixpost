@@ -12,7 +12,9 @@ class Profile extends Model
 {
     protected $table = 'kv_profiles';
 
-    protected $fillable = ['name', 'handle', 'telegram_gruppe', 'sort'];
+    protected $fillable = ['name', 'handle', 'telegram_gruppe', 'vorwarnung_minuten', 'sort'];
+
+    protected $casts = ['vorwarnung_minuten' => 'integer'];
 
     public static function sortiert(): Collection
     {
@@ -23,10 +25,15 @@ class Profile extends Model
         return self::orderBy('sort')->orderBy('id')->get();
     }
 
-    /** Für die Oberfläche: id, name, handle (Telegram-Gruppe nur auf der Profiles-Seite). */
+    /** Für die Oberfläche: id, name, handle, Vorwarnzeit (Telegram-Gruppe nur auf der Profiles-Seite). */
     public function kurz(): array
     {
-        return ['id' => $this->id, 'name' => $this->name, 'handle' => $this->handle];
+        return [
+            'id' => $this->id,
+            'name' => $this->name,
+            'handle' => $this->handle,
+            'reminder_minutes' => $this->vorwarnung_minuten,
+        ];
     }
 
     /** Profile eines Beitrags, Hauptprofil zuerst. */

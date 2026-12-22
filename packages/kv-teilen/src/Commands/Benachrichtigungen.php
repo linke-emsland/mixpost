@@ -30,11 +30,10 @@ class Benachrichtigungen extends Command
         }
 
         $jetzt = now()->utc();
-        $vorlauf = max(0, (int) config('kv-teilen.vorwarnung_minuten'));
         $nachholen = max(1, (int) config('kv-teilen.termin_nachholen_minuten'));
         $nachfrage = max(0, (int) config('kv-teilen.nachfrage_stunden')) * 60;
 
-        // Serien können eine längere Vorwarnung haben (bis 14 Tage), die Nachfrage kommt erst Stunden danach
+        // Serien und Profile können eine längere Vorwarnung haben (bis 14 Tage), die Nachfrage kommt erst Stunden danach
         $posts = Post::where('status', PostStatus::SCHEDULED->value)
             ->whereNotNull('scheduled_at')
             ->whereBetween('scheduled_at', [
@@ -73,7 +72,7 @@ class Benachrichtigungen extends Command
             }
 
             // 1. Vorwarnung
-            $lead = $status->vorwarnung_minuten !== null ? (int) $status->vorwarnung_minuten : $vorlauf;
+            $lead = $b->vorwarnungMinuten($status->vorwarnung_minuten !== null ? (int) $status->vorwarnung_minuten : null);
             $rest = (int) ceil($jetzt->diffInSeconds($termin, true) / 60);
 
             if ($lead > 0 && $rest <= $lead && (! $status->vorwarnung_fuer || ! $status->vorwarnung_fuer->eq($termin))) {

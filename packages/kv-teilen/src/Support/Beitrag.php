@@ -133,6 +133,25 @@ class Beitrag
         return (string) ($haupt?->telegram_gruppe ?: config('kv-teilen.gruppe'));
     }
 
+    /**
+     * Vorwarnzeit in Minuten: eigene des Beitrags (Serie/API), sonst die des Hauptprofils,
+     * sonst der Standard (KV_VORWARNUNG_MINUTEN).
+     */
+    public function vorwarnungMinuten(?int $eigene = null): int
+    {
+        if ($eigene !== null) {
+            return max(0, $eigene);
+        }
+
+        $haupt = $this->profile()->first();
+
+        if ($haupt && $haupt->vorwarnung_minuten !== null) {
+            return max(0, (int) $haupt->vorwarnung_minuten);
+        }
+
+        return max(0, (int) config('kv-teilen.vorwarnung_minuten'));
+    }
+
     /** Link in den Mixpost-Editor – dorthin führen alle Nachrichten. */
     public function link(): string
     {

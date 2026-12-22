@@ -22,7 +22,7 @@ class Meta
     public static function fuerPost(Post $post): array
     {
         $leer = ['title' => null, 'type' => 'normal', 'calendar_path' => null, 'calendar_url' => null,
-            'series' => null, 'posted' => false, 'profiles' => []];
+            'series' => null, 'posted' => false, 'profiles' => [], 'reminder_minutes' => null];
 
         if (! self::bereit()) {
             return $leer;
@@ -39,6 +39,8 @@ class Meta
             'posted' => $post->isPublished(),
             'cloud_files' => (int) ($status?->cloud_anzahl ?? 0),
             'profiles' => Profile::fuerPost($post->id)->map->kurz()->values()->all(),
+            // eigene Vorwarnzeit (Serie/API); null = Hauptprofil bzw. Standard
+            'reminder_minutes' => $status?->vorwarnung_minuten,
         ];
     }
 

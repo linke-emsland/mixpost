@@ -16,7 +16,9 @@ import PostTags from '@/Components/Post/PostTags.vue'
 import PostStatus from '@/Components/Post/PostStatus.vue'
 import Alert from '@/Components/Util/Alert.vue'
 import PostErrors from '@/Components/Post/PostErrors.vue'
-import SidebarIcon from '@/Icons/Sidebar.vue'
+import ChatIcon from '@/Icons/ChatBubbleLeftRight.vue'
+import XIcon from '@/Icons/XMarkMini.vue'
+import PureButton from '@/Components/Button/PureButton.vue'
 import ProfilePicker from '@/Components/Kv/ProfilePicker.vue'
 import KvDueDate from '@/Components/Kv/KvDueDate.vue'
 import KvPreview from '@/Components/Kv/KvPreview.vue'
@@ -207,7 +209,7 @@ watch(
           <div class="grow min-h-0 overflow-y-auto">
             <PageHeader :title="form.kv.title || 'Your post'">
               <template #afterTitle>
-                <div v-if="$page.props.post" class="flex items-center">
+                <div v-if="$page.props.post" class="shrink-0 flex items-center">
                   <PostStatus :value="$page.props.post.status" />
                   <div
                     class="flex items-center text-sm font-medium"
@@ -218,8 +220,8 @@ watch(
                       :class="{ hidden: !triedToSave, 'animate-ping': isLoading }"
                       class="mr-xxs"
                     />
-                    <div v-if="!hasError && triedToSave">Saved</div>
-                    <div v-if="hasError">Error on saving</div>
+                    <div v-if="!hasError && triedToSave" class="hidden sm:block">Saved</div>
+                    <div v-if="hasError"><span class="sm:hidden">Error</span><span class="hidden sm:inline">Error on saving</span></div>
                   </div>
                 </div>
               </template>
@@ -288,7 +290,7 @@ watch(
                   <ProfilePicker v-model="form.profiles" :disabled="!editAllowed" />
 
                   <template v-if="isCalendarPost">
-                    <KvDueDate :form="form" :disabled="!editAllowed" />
+                    <KvDueDate :form="form" :disabled="!editAllowed" :reminder-override="post?.kv?.reminder_minutes ?? null" />
 
                     <KvCalendarPanel
                       :form="form"
@@ -304,7 +306,7 @@ watch(
 
                     <KvProjectFiles />
 
-                    <KvDueDate :form="form" :disabled="!editAllowed" />
+                    <KvDueDate :form="form" :disabled="!editAllowed" :reminder-override="post?.kv?.reminder_minutes ?? null" />
 
                     <KvPreview
                       :body="body"
@@ -329,31 +331,43 @@ watch(
         </div>
       </div>
 
-      <!-- Comments -->
+      <!-- Comments: column on large screens, full-screen sheet on phones -->
       <div
         :class="{
-          'translate-x-0': showComments,
-          'translate-x-full lg:translate-x-0': !showComments
+          'translate-x-0 visible': showComments,
+          'translate-x-full invisible lg:visible lg:translate-x-0': !showComments
         }"
-        class="fixed lg:relative right-0 w-full lg:w-[380px] lg:max-w-[40%] lg:shrink-0 h-full overflow-hidden flex flex-col border-l border-border bg-surface transition-transform ease-in-out duration-200 z-20"
+        class="fixed inset-0 lg:static lg:inset-auto w-full lg:w-[380px] lg:max-w-[40%] lg:shrink-0 lg:h-full overflow-hidden flex flex-col border-l border-border bg-surface transition-[transform,visibility] ease-in-out duration-200 z-50 lg:z-auto"
       >
         <Teleport v-if="isMounted" to="#navRightButton">
           <TertiaryButton
             aria-label="Comments"
             :aria-pressed="showComments"
             size="sm"
-            class="lg:hidden"
+            class="lg:hidden relative"
             @click="showComments = !showComments"
           >
             <template #icon>
-              <SidebarIcon />
+              <ChatIcon />
             </template>
+            <span
+              v-if="kv.comments.length"
+              class="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-primary-500 text-white text-[10px] leading-4 text-center"
+              >{{ kv.comments.length }}</span
+            >
           </TertiaryButton>
         </Teleport>
 
-        <div class="shrink-0 px-m pt-m pb-s text-xs leading-5 font-medium text-fg-neutral-secondary">
-          Comments
-          <span v-if="kv.comments.length">· {{ kv.comments.length }}</span>
+        <div class="shrink-0 flex items-center px-m pt-m pb-s lg:h-auto h-nav lg:border-0 border-b border-border">
+          <span class="text-sm lg:text-xs leading-5 font-medium lg:text-fg-neutral-secondary">
+            Comments
+            <span v-if="kv.comments.length">· {{ kv.comments.length }}</span>
+          </span>
+          <PureButton class="ml-auto lg:hidden" aria-label="Close comments" @click="showComments = false">
+            <template #icon>
+              <XIcon />
+            </template>
+          </PureButton>
         </div>
         <KvComments :media="media" class="grow min-h-0 px-m pb-m" />
       </div>

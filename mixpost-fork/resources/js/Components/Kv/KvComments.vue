@@ -129,7 +129,7 @@ onUnmounted(() => clearInterval(timer))
         </div>
       </div>
 
-      <form class="shrink-0 pt-s flex flex-col gap-xs" @submit.prevent="send">
+      <form class="shrink-0 pt-s pb-[env(safe-area-inset-bottom)] flex flex-col gap-xs" @submit.prevent="send">
         <textarea
           v-model="text"
           rows="3"

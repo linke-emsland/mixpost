@@ -11,11 +11,11 @@ const props = defineProps({
 })
 
 // Approximate values: Instagram shows ~125 characters before "… more" in the feed,
-// Facebook a bit more on mobile. Captions on Instagram can have at most 2,200 characters and 30 hashtags.
+// Facebook a bit more on mobile. Captions on Instagram can have at most 2,200 characters and – since Dec 2025 – 5 hashtags.
 const IG_CUT = 125
 const FB_CUT = 250
 const IG_MAX = 2200
-const IG_MAX_HASHTAGS = 30
+const IG_MAX_HASHTAGS = 5
 
 const text = computed(() => htmlToText(props.body))
 const hashtags = computed(() => (text.value.match(/#[\p{L}\p{N}_]+/gu) || []).length)

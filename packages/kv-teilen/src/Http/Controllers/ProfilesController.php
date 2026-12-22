@@ -20,8 +20,10 @@ class ProfilesController extends Controller
                 'name' => $p->name,
                 'handle' => $p->handle,
                 'telegram_gruppe' => $p->telegram_gruppe,
+                'vorwarnung_minuten' => $p->vorwarnung_minuten,
             ]),
             'standard_gruppe' => (string) config('kv-teilen.gruppe'),
+            'standard_vorwarnung' => (int) config('kv-teilen.vorwarnung_minuten'),
         ]);
     }
 
@@ -31,6 +33,7 @@ class ProfilesController extends Controller
             'name' => ['required', 'string', 'max:80'],
             'handle' => ['required', 'string', 'max:80', 'regex:/^@?[A-Za-z0-9._]+$/'],
             'telegram_gruppe' => ['nullable', 'string', 'max:80'],
+            'vorwarnung_minuten' => ['nullable', 'integer', 'min:0', 'max:20160'],
         ];
     }
 
@@ -38,6 +41,7 @@ class ProfilesController extends Controller
     {
         $daten['handle'] = ltrim(trim($daten['handle']), '@');
         $daten['telegram_gruppe'] = trim((string) ($daten['telegram_gruppe'] ?? '')) ?: null;
+        $daten['vorwarnung_minuten'] = isset($daten['vorwarnung_minuten']) ? (int) $daten['vorwarnung_minuten'] : null;
 
         return $daten;
     }

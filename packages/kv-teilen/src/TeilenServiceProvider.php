@@ -30,6 +30,13 @@ class TeilenServiceProvider extends ServiceProvider
         }
 
         $this->loadRoutesFrom(__DIR__.'/../routes/web.php');
+
+        // Horizon nur für den Admin – erst nach allen anderen Providern setzen, damit nichts es überschreibt
+        $this->app->booted(function () {
+            if (class_exists(\Laravel\Horizon\Horizon::class)) {
+                \Laravel\Horizon\Horizon::auth(fn ($request) => \KvEmsland\MixpostTeilen\Support\Admin::ist($request->user()));
+            }
+        });
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
 
         // Draft = ohne Termin, Scheduled = mit Termin, Published = von Hand als gepostet markiert.
@@ -65,6 +72,8 @@ class TeilenServiceProvider extends ServiceProvider
                 ['name' => 'Lissi', 'url' => 'https://lissi.die-linke.de', 'description' => 'Die Linke brand portal'],
             ],
             'cloud' => \KvEmsland\MixpostTeilen\Support\Cloud::aktiv(),
+            'reminder_default' => (int) config('kv-teilen.vorwarnung_minuten'),
+            'is_admin' => \KvEmsland\MixpostTeilen\Support\Admin::ist(auth()->user()),
             'calendar' => [
                 'url' => (string) config('kv-teilen.kalender_url'),
                 'areas' => config('kv-teilen.kalender_bereiche'),
