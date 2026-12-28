@@ -6,6 +6,7 @@ use Inovector\Mixpost\Http\Middleware\HandleInertiaRequests;
 use KvEmsland\MixpostTeilen\Http\Controllers\BeitragController;
 use KvEmsland\MixpostTeilen\Http\Controllers\CloudController;
 use KvEmsland\MixpostTeilen\Http\Controllers\IdeenApiController;
+use KvEmsland\MixpostTeilen\Http\Controllers\OeffentlichController;
 use KvEmsland\MixpostTeilen\Http\Controllers\ProfilesController;
 use KvEmsland\MixpostTeilen\Http\Controllers\SerienController;
 use KvEmsland\MixpostTeilen\Http\Controllers\UsersController;
@@ -56,6 +57,9 @@ Route::middleware(['web', MixpostAuth::class])
         Route::delete('comments/{kommentar}', [BeitragController::class, 'kommentarLoeschen'])->whereUuid('post')->whereNumber('kommentar')->name('comments.delete');
         Route::post('notify-group', [BeitragController::class, 'update'])->whereUuid('post')->middleware('throttle:6,1')->name('notify');
         Route::post('posted', [BeitragController::class, 'gepostet'])->whereUuid('post')->name('posted');
+        Route::get('public-link', [OeffentlichController::class, 'status'])->whereUuid('post')->name('public');
+        Route::post('public-link', [OeffentlichController::class, 'anlegen'])->whereUuid('post')->name('public.create');
+        Route::delete('public-link', [OeffentlichController::class, 'abschalten'])->whereUuid('post')->name('public.delete');
         Route::get('files', [CloudController::class, 'beitragDateien'])->whereUuid('post')->name('files');
         Route::post('files/folder', [CloudController::class, 'beitragOrdner'])->whereUuid('post')->name('files.folder');
         Route::delete('files', [CloudController::class, 'beitragLoeschen'])->whereUuid('post')->name('files.delete');
@@ -76,3 +80,9 @@ Route::middleware(['throttle:60,1', ApiToken::class])->group(function () {
     Route::get('api/kv/beitraege/{id}', [IdeenApiController::class, 'show'])->name('kv.api.beitraege.show');
     Route::patch('api/kv/beitraege/{id}', [IdeenApiController::class, 'update'])->name('kv.api.beitraege.update');
 });
+
+// Öffentlicher Nur-Lesen-Link zu einem Beitrag (ohne Login, ohne Session-Cookie)
+Route::middleware(['throttle:60,1'])
+    ->get('view/{token}', [OeffentlichController::class, 'zeigen'])
+    ->where('token', '[A-Za-z0-9]{32,48}')
+    ->name('kv.view');

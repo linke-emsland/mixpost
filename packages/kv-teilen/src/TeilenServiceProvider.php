@@ -38,6 +38,7 @@ class TeilenServiceProvider extends ServiceProvider
             }
         });
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
+        $this->loadViewsFrom(__DIR__.'/../resources/views', 'kv-teilen');
 
         // Draft = ohne Termin, Scheduled = mit Termin, Published = von Hand als gepostet markiert.
         // Gilt für alle Beiträge ohne verbundene Konten – egal ob Editor, API, Serie oder Kalender.

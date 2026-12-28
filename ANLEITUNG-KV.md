@@ -34,6 +34,11 @@ Der erste Build dauert ein paar Minuten (Node lädt die Pakete für die Oberflä
   - Vorschau zählt Zeichen (2.200) und Hashtags (Instagram erlaubt seit Dez. 2025 nur noch 5).
   - Am Handy: Kommentare über das Sprechblasen-Symbol oben rechts (mit Anzahl), Schließen mit ×.
   - Unten: *Update group*, *Mark as posted*, *Copy caption*, *Share now* (bei Collab erst ein Hinweis, welche Profile einzuladen sind).
+- **Public link** (Editor, unter Project files bzw. Sharepic): „Create public link“ erzeugt eine zufällige Adresse
+  `…/view/<32 Zeichen>` und kopiert sie. Ohne Login sichtbar: Titel, Status, Termin, Profile, Text, Bilder mit
+  Dateinamen, Kommentare (auch die an Bildern). Gäste können nichts ändern und nicht kommentieren; Projektdateien
+  und Telegram-Gruppen bleiben verborgen, Suchmaschinen werden ausgesperrt (noindex). „Turn off“ macht die Adresse
+  sofort ungültig, ein neuer Link hat eine neue Adresse.
 - **Status** (links unter Posts):
   *Drafts* = Ideen ohne Due date · *Scheduled* = mit Due date, noch nicht gepostet · *Published* = als gepostet markiert.
   Mixpost setzt Draft/Scheduled automatisch nach dem Datum. „Mark as posted“ verschiebt nach Published und sperrt

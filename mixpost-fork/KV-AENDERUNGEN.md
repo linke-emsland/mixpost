@@ -52,3 +52,8 @@ Alles, was für den KV Emsland geändert wurde – wichtig für spätere Mixpost
 - Components/Post/PostMedia.vue – Tooltip mit Nummer + Dateiname
 - Pages/KvProfiles.vue – Spalte „Reminder (h before)“
 - neu: Pages/KvUsers.vue, Icons/UserGroup.vue
+
+## Öffentlicher Link (28.12.2026)
+- Pages/Posts/CreateEdit.vue – Bereich „Public link“ (reguläre und Event-/Serienbeiträge)
+- neu: Components/Kv/KvPublicLink.vue (anlegen, kopieren, öffnen, abschalten)
+- Seite selbst im Paket kv-teilen: /view/{token}, Blade-Vorlage ohne Login und ohne Inertia

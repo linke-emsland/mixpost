@@ -9,7 +9,7 @@ class Beitragsstatus extends Model
     protected $table = 'kv_beitragsstatus';
 
     protected $fillable = [
-        'post_id', 'extern_id', 'titel', 'art', 'kalender_pfad', 'serie_id', 'serie_slot', 'serie_bearbeitet', 'vorwarnung_minuten', 'cloud_ordner', 'cloud_anzahl',
+        'post_id', 'extern_id', 'public_token', 'titel', 'art', 'kalender_pfad', 'serie_id', 'serie_slot', 'serie_bearbeitet', 'vorwarnung_minuten', 'cloud_ordner', 'cloud_anzahl',
         'vorwarnung_fuer', 'termin_fuer', 'nachfrage_fuer', 'erledigt_at', 'erledigt_von',
     ];
 

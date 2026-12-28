@@ -26,6 +26,7 @@ import KvComments from '@/Components/Kv/KvComments.vue'
 import KvPostActions from '@/Components/Kv/KvPostActions.vue'
 import KvCalendarPanel from '@/Components/Kv/KvCalendarPanel.vue'
 import KvProjectFiles from '@/Components/Kv/KvProjectFiles.vue'
+import KvPublicLink from '@/Components/Kv/KvPublicLink.vue'
 import Input from '@/Components/Form/Input.vue'
 import { usePage } from '@inertiajs/vue3'
 
@@ -299,6 +300,8 @@ watch(
                       :series="post?.kv?.series"
                       :disabled="!editAllowed"
                     />
+
+                    <KvPublicLink />
                   </template>
 
                   <template v-else>
@@ -307,6 +310,8 @@ watch(
                     <KvProjectFiles />
 
                     <KvDueDate :form="form" :disabled="!editAllowed" :reminder-override="post?.kv?.reminder_minutes ?? null" />
+
+                    <KvPublicLink />
 
                     <KvPreview
                       :body="body"
