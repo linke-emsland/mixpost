@@ -55,6 +55,7 @@
         .bild .kommentar { padding: 8px 0; font-size: 14px; }
         .kopf { font-size: 13px; color: var(--leise); margin-bottom: 2px; }
         .kopf b { color: var(--text); }
+        .entfernt { padding: 0 6px; border-radius: 4px; background: var(--grund); border: 1px dashed var(--linie); }
         .kommentar p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
         .nurlesen {
             margin-top: 12px; padding: 10px 12px; border-radius: 8px; background: var(--grund);
@@ -143,7 +144,7 @@
         <h2>Kommentare · {{ $anzahlKommentare }}</h2>
         @forelse ($kommentare as $k)
             <div class="kommentar">
-                <div class="kopf"><b>{{ $k->name }}</b> · {{ $zeit($k) }}</div>
+                <div class="kopf"><b>{{ $k->name }}</b> · {{ $zeit($k) }}@if (! empty($k->bild_hinweis)) · <span class="entfernt">{{ $k->bild_hinweis }}</span>@endif</div>
                 <p>{{ $k->text }}</p>
             </div>
         @empty

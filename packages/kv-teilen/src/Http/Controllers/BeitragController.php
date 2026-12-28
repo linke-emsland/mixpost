@@ -12,6 +12,7 @@ use KvEmsland\MixpostTeilen\Models\Beitragsstatus;
 use KvEmsland\MixpostTeilen\Models\Kommentar;
 use KvEmsland\MixpostTeilen\Support\Beitrag;
 use KvEmsland\MixpostTeilen\Support\N8n;
+use KvEmsland\MixpostTeilen\Support\KommentarBilder;
 use KvEmsland\MixpostTeilen\Support\Texte;
 
 /** JSON-Endpunkte für den Mixpost-Editor (nur eingeloggt). */
@@ -22,11 +23,16 @@ class BeitragController extends Controller
         return Post::where('uuid', $uuid)->firstOrFail();
     }
 
-    protected function kommentarDaten(Kommentar $k): array
+    protected function kommentarDaten(Kommentar $k, array $bilder = []): array
     {
+        $info = $k->media_id ? ($bilder[(int) $k->media_id] ?? null) : null;
+
         return [
             'id' => $k->id,
             'media_id' => $k->media_id ? (int) $k->media_id : null,
+            // zuletzt bekannte Nummer/Dateiname – für entfernte Bilder
+            'media_nr' => $info['nr'] ?? ($k->media_nr ? (int) $k->media_nr : null),
+            'media_name' => $info['name'] ?? $k->media_name,
             'name' => $k->name,
             'text' => $k->text,
             'zeit' => $k->created_at->tz(Beitrag::zeitzone())->format('d.m. H:i'),
@@ -40,8 +46,11 @@ class BeitragController extends Controller
         $p = $this->finde($post);
         $status = Beitragsstatus::where('post_id', $p->id)->first();
 
+        $kommentare = Kommentar::where('post_id', $p->id)->orderBy('created_at')->get();
+        $bilder = KommentarBilder::abgleichen($kommentare, (new Beitrag($p))->medien());
+
         return response()->json([
-            'kommentare' => Kommentar::where('post_id', $p->id)->orderBy('created_at')->get()->map(fn ($k) => $this->kommentarDaten($k)),
+            'kommentare' => $kommentare->map(fn ($k) => $this->kommentarDaten($k, $bilder)),
             'gepostet' => $p->isPublished(),
             'gepostet_von' => $status?->erledigt_von,
             'n8n_aktiv' => N8n::aktiv(),
@@ -60,13 +69,21 @@ class BeitragController extends Controller
 
         $b = new Beitrag($p);
 
-        if (! empty($daten['media_id']) && ! $b->medien()->contains(fn ($m) => (int) $m->id === (int) $daten['media_id'])) {
-            abort(422, 'Image does not belong to this post.');
+        $nr = null;
+        $bildName = null;
+        if (! empty($daten['media_id'])) {
+            $medien = $b->medien()->values();
+            $index = $medien->search(fn ($m) => (int) $m->id === (int) $daten['media_id']);
+            abort_if($index === false, 422, 'Image does not belong to this post.');
+            $nr = $index + 1;
+            $bildName = $medien[$index]->name;
         }
 
         $k = Kommentar::create([
             'post_id' => $p->id,
             'media_id' => $daten['media_id'] ?? null,
+            'media_nr' => $nr,
+            'media_name' => $bildName,
             'user_id' => auth()->id(),
             'name' => (string) (auth()->user()->name ?? 'Unknown'),
             'text' => trim($daten['text']),

@@ -8,5 +8,5 @@ class Kommentar extends Model
 {
     protected $table = 'kv_kommentare';
 
-    protected $fillable = ['post_id', 'media_id', 'user_id', 'name', 'text'];
+    protected $fillable = ['post_id', 'media_id', 'media_nr', 'media_name', 'user_id', 'name', 'text'];
 }

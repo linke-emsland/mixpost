@@ -57,3 +57,6 @@ Alles, was für den KV Emsland geändert wurde – wichtig für spätere Mixpost
 - Pages/Posts/CreateEdit.vue – Bereich „Public link“ (reguläre und Event-/Serienbeiträge)
 - neu: Components/Kv/KvPublicLink.vue (anlegen, kopieren, öffnen, abschalten)
 - Seite selbst im Paket kv-teilen: /view/{token}, Blade-Vorlage ohne Login und ohne Inertia
+
+## Kommentare zu entfernten Bildern (28.12.2026)
+- Components/Kv/KvComments.vue – „Image 2 (removed) · bild-2.jpg“ statt „Removed image“

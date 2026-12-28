@@ -20,9 +20,12 @@ const toGroup = ref(false)
 const sending = ref(false)
 const list = ref(null)
 
-const imageLabel = id => {
-  const index = props.media.findIndex(item => Number(item.id) === Number(id))
-  return index > -1 ? `Image ${index + 1}` : 'Removed image'
+// "Image 2" – or, once the image is gone, "Image 2 (removed) · bild-2.jpg" (number/name as last known)
+const imageLabel = comment => {
+  const index = props.media.findIndex(item => Number(item.id) === Number(comment.media_id))
+  if (index > -1) return `Image ${index + 1}`
+  const label = `Image${comment.media_nr ? ' ' + comment.media_nr : ''} (removed)`
+  return comment.media_name ? `${label} · ${comment.media_name}` : label
 }
 
 const comments = computed(() => {
@@ -113,8 +116,9 @@ onUnmounted(() => clearInterval(timer))
             <span>{{ comment.zeit }}</span>
             <span
               v-if="mediaId === null && comment.media_id"
-              class="rounded-full bg-container-neutral px-1.5 py-px text-[11px] font-medium"
-              >{{ imageLabel(comment.media_id) }}</span
+              class="min-w-0 truncate rounded-full bg-container-neutral px-1.5 py-px text-[11px] font-medium"
+              :title="imageLabel(comment)"
+              >{{ imageLabel(comment) }}</span
             >
             <button
               v-if="comment.eigener"

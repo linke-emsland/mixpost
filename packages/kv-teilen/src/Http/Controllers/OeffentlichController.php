@@ -11,6 +11,7 @@ use KvEmsland\MixpostTeilen\Models\Beitragsstatus;
 use KvEmsland\MixpostTeilen\Models\Kommentar;
 use KvEmsland\MixpostTeilen\Models\Profile;
 use KvEmsland\MixpostTeilen\Support\Beitrag;
+use KvEmsland\MixpostTeilen\Support\KommentarBilder;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -71,6 +72,16 @@ class OeffentlichController extends Controller
         $b = new Beitrag($post);
 
         $kommentare = Kommentar::where('post_id', $post->id)->orderBy('created_at')->get();
+        $bilder = KommentarBilder::abgleichen($kommentare, $b->medien());
+
+        // Kommentare zum ganzen Beitrag und zu inzwischen entfernten Bildern stehen unten in der Liste
+        $vorhanden = $b->medien()->pluck('id')->map(fn ($id) => (int) $id)->all();
+        $unten = $kommentare->filter(fn ($k) => ! $k->media_id || ! in_array((int) $k->media_id, $vorhanden, true))
+            ->map(function ($k) use ($bilder) {
+                $k->bild_hinweis = $k->media_id ? KommentarBilder::entferntText($bilder[(int) $k->media_id] ?? null) : null;
+
+                return $k;
+            })->values();
         $zeit = fn ($k) => $k->created_at?->copy()->tz(Beitrag::zeitzone())->locale('de')->isoFormat('DD.MM.YYYY, HH:mm');
 
         $medien = $b->medien()->values()->map(fn (Media $m, int $i) => [
@@ -91,7 +102,7 @@ class OeffentlichController extends Controller
             'status' => $status,
             'profile' => Profile::fuerPost($post->id),
             'medien' => $medien,
-            'kommentare' => $kommentare->whereNull('media_id')->values(),
+            'kommentare' => $unten,
             'anzahlKommentare' => $kommentare->count(),
             'zeit' => $zeit,
             'kalender' => $b->kalenderUrl(),
