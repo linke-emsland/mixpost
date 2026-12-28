@@ -42,6 +42,11 @@ class TeilenServiceProvider extends ServiceProvider
 
         // Draft = ohne Termin, Scheduled = mit Termin, Published = von Hand als gepostet markiert.
         // Gilt für alle Beiträge ohne verbundene Konten – egal ob Editor, API, Serie oder Kalender.
+        // Bilder/Videos beim Hochladen auslesen (Maße, JPEG-Qualität, Farbprofil) – für die Hinweise im Editor
+        \Inovector\Mixpost\Models\Media::creating(function (\Inovector\Mixpost\Models\Media $media) {
+            \KvEmsland\MixpostTeilen\Support\MedienPruefung::beimAnlegen($media);
+        });
+
         \Inovector\Mixpost\Models\Post::saving(function (\Inovector\Mixpost\Models\Post $post) {
             $status = $post->status instanceof \Inovector\Mixpost\Enums\PostStatus
                 ? $post->status
@@ -61,7 +66,7 @@ class TeilenServiceProvider extends ServiceProvider
         });
 
         if ($this->app->runningInConsole()) {
-            $this->commands([Benachrichtigungen::class, Serien::class, CloudPruefen::class]);
+            $this->commands([Benachrichtigungen::class, Serien::class, CloudPruefen::class, \KvEmsland\MixpostTeilen\Commands\MedienPruefen::class]);
         }
 
         // Für die Oberfläche auf jeder Seite verfügbar: alle Profile (ohne Telegram-Gruppe)

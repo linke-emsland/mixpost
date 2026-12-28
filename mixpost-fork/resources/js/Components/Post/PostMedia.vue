@@ -11,11 +11,17 @@ import XMarkMini from '@/Icons/XMarkMini.vue'
 import PlusMini from '@/Icons/PlusMini.vue'
 import { OVERLAY_CHIP } from '@/Constants/MediaOverlay'
 import KvComments from '@/Components/Kv/KvComments.vue'
+import { hintTooltip } from '@/Composables/useMediaChecks'
 
 const props = defineProps({
   media: {
     type: Array,
     required: true
+  },
+  // KV Emsland: { [mediaId]: [{ level, text }] } from useMediaChecks
+  hints: {
+    type: Object,
+    default: () => ({})
   }
 })
 
@@ -26,6 +32,9 @@ const { editAllowed } = usePost()
 const previewIndex = ref(null)
 
 const isGif = item => item.mime_type === 'image/gif'
+
+const warnings = item => (props.hints[item.id] || []).filter(h => h.level === 'warn')
+const infos = item => (props.hints[item.id] || []).filter(h => h.level === 'info')
 
 const remove = id => {
   const index = props.media.findIndex(item => item.id === id)
@@ -80,6 +89,17 @@ const remove = id => {
             @click="previewIndex = index"
           />
         </div>
+
+        <!-- KV Emsland: format/quality hints; hover for details -->
+        <span
+          v-if="warnings(element).length || infos(element).length"
+          v-tooltip="hintTooltip([...warnings(element), ...infos(element)])"
+          tabindex="0"
+          :aria-label="[...warnings(element), ...infos(element)].map(h => h.text).join(' ')"
+          class="absolute bottom-xxs start-xxs z-10 inline-flex items-center justify-center size-5 rounded-full text-[11px] font-bold shadow cursor-help"
+          :class="warnings(element).length ? 'bg-warning text-black' : 'bg-white/90 text-neutral-700'"
+          >{{ warnings(element).length ? '!' : 'i' }}</span
+        >
 
         <div v-if="editAllowed" class="absolute top-xxs end-xxs">
           <PureButton

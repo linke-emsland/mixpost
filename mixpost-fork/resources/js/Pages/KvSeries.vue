@@ -31,6 +31,7 @@ const empty = () => ({
   profile: [],
   tags: [],
   bereich: 'lingen',
+  format: 'feed',
   zeitraum: 'monat',
   bezug: 'naechster',
   rhythmus: 'monatlich',
@@ -59,6 +60,7 @@ const startNew = () => {
 
 const startEdit = item => {
   Object.assign(form, empty(), JSON.parse(JSON.stringify(item)))
+  form.format = form.format || 'feed'
   open.value = true
 }
 
@@ -99,7 +101,7 @@ const rhythmText = item =>
     : `Every month on the ${item.monatstag === 0 ? 'last day' : item.monatstag + '.'}, ${item.uhrzeit}`
 
 const periodText = item =>
-  `${item.bezug === 'naechster' ? 'next' : 'current'} ${item.zeitraum === 'woche' ? 'week' : 'month'} · ${props.bereiche[item.bereich] || item.bereich}`
+  `${item.bezug === 'naechster' ? 'next' : 'current'} ${item.zeitraum === 'woche' ? 'week' : 'month'} · ${props.bereiche[item.bereich] || item.bereich}${item.format === 'story' ? ' · Story' : ''}`
 
 const profileHandles = ids => {
   const all = usePage().props.kv?.profiles || []
@@ -212,6 +214,10 @@ const profileHandles = ids => {
             <Select v-model="form.zeitraum" class="w-32">
               <option value="monat">month</option>
               <option value="woche">week</option>
+            </Select>
+            <Select v-model="form.format" class="w-28" aria-label="Format">
+              <option value="feed">Feed</option>
+              <option value="story">Story</option>
             </Select>
           </div>
         </div>

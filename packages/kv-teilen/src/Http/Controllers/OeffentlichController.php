@@ -106,6 +106,7 @@ class OeffentlichController extends Controller
             'anzahlKommentare' => $kommentare->count(),
             'zeit' => $zeit,
             'kalender' => $b->kalenderUrl(),
+            'format' => $b->format(),
             'hashtags' => preg_match_all('/(^|\s)#[\p{L}\p{N}_]+/u', $b->text()),
         ]);
 

@@ -70,6 +70,12 @@ class Beitrag
         return $this->status()?->art ?: 'normal';
     }
 
+    /** feed | story | reel */
+    public function format(): string
+    {
+        return Format::normal($this->status()?->format, $this->art() !== 'normal');
+    }
+
     public function kalenderUrl(): ?string
     {
         return Kalender::url($this->status()?->kalender_pfad);
@@ -164,6 +170,7 @@ class Beitrag
             'uuid' => $this->post->uuid,
             'titel' => $this->titel(),
             'art' => $this->art(),
+            'format' => $this->format(),
             'kalender_url' => $this->kalenderUrl(),
             'text' => $this->text(),
             'kurz' => $this->kurz(),

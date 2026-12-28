@@ -133,6 +133,8 @@ class SerienPlaner
                     'post_id' => $post->id,
                     'titel' => self::titel($s, $termin),
                     'art' => 'serie',
+                    'format' => Format::normal($s->format, true),
+                    'format_manuell' => true,
                     'kalender_pfad' => self::pfad($s, $termin),
                     'serie_id' => $s->id,
                     'serie_slot' => $slot,

@@ -39,6 +39,15 @@ Der erste Build dauert ein paar Minuten (Node lädt die Pakete für die Oberflä
   Dateinamen, Kommentare (auch die an Bildern). Gäste können nichts ändern und nicht kommentieren; Projektdateien
   und Telegram-Gruppen bleiben verborgen, Suchmaschinen werden ausgesperrt (noindex). „Turn off“ macht die Adresse
   sofort ungültig, ein neuer Link hat eine neue Adresse.
+- **Format** (Editor, unter Profiles): *Feed*, *Story* oder *Reel* (Event/Recurring: nur Feed/Story).
+  Ein einzelnes Video stellt Mixpost automatisch auf Reel, solange niemand das Format von Hand gewählt hat.
+  Telegram-Texte, Vorschau (Story-/Reel-Rahmen mit verdeckten Bereichen), Liste, Kalender und öffentliche Ansicht
+  zeigen das Format. API-Feld `format`.
+- **Bild-Hinweise**: Beim Hochladen liest der Server Maße, JPEG-Qualität (geschätzt) und Farbprofil aus und speichert
+  sie in `mixpost_media.data → kv`; Videos per `ffprobe` (fehlt es, liest der Browser die Maße). Der Editor zeigt je
+  nach Format ein „!“ am Bild (zu klein, falsches Seitenverhältnis, anderes Format als Bild 1 im Karussell,
+  JPEG < 85 %, Farbprofil nicht sRGB). Nur Hinweise, nichts wird blockiert. Ältere Medien einmal nachprüfen:
+  `docker compose exec mixpost php artisan kv:medien-pruefen`.
 - **Status** (links unter Posts):
   *Drafts* = Ideen ohne Due date · *Scheduled* = mit Due date, noch nicht gepostet · *Published* = als gepostet markiert.
   Mixpost setzt Draft/Scheduled automatisch nach dem Datum. „Mark as posted“ verschiebt nach Published und sperrt
@@ -193,4 +202,5 @@ AGPL-3.0 (Mixpost und Erweiterung). Wer das Tool über das Netz nutzt, muss an d
     docker compose exec mixpost php artisan kv:benachrichtigungen
     docker compose exec mixpost php artisan kv:serien
     docker compose exec mixpost php artisan kv:cloud-pruefen --immer   # Cloud-Warnung testen
+    docker compose exec mixpost php artisan kv:medien-pruefen          # Bild-Hinweise für alte Medien
     docker compose exec mixpost php artisan route:list --path=kv

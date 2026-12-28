@@ -22,7 +22,8 @@ class Meta
     public static function fuerPost(Post $post): array
     {
         $leer = ['title' => null, 'type' => 'normal', 'calendar_path' => null, 'calendar_url' => null,
-            'series' => null, 'posted' => false, 'profiles' => [], 'reminder_minutes' => null];
+            'series' => null, 'posted' => false, 'profiles' => [], 'reminder_minutes' => null,
+            'format' => 'feed', 'format_manual' => false];
 
         if (! self::bereit()) {
             return $leer;
@@ -41,6 +42,8 @@ class Meta
             'profiles' => Profile::fuerPost($post->id)->map->kurz()->values()->all(),
             // eigene Vorwarnzeit (Serie/API); null = Hauptprofil bzw. Standard
             'reminder_minutes' => $status?->vorwarnung_minuten,
+            'format' => Format::normal($status?->format, ($status?->art ?: 'normal') !== 'normal'),
+            'format_manual' => (bool) ($status?->format_manuell ?? false),
         ];
     }
 
@@ -69,6 +72,12 @@ class Meta
 
         if (($daten['art'] ?? $status->art) === 'termin' && array_key_exists('event', $kv)) {
             $daten['kalender_pfad'] = Kalender::eventId((string) $kv['event']);
+        }
+
+        if (array_key_exists('format', $kv) && $kv['format'] !== null) {
+            $art = $daten['art'] ?? ($status->art ?: 'normal');
+            $daten['format'] = Format::normal((string) $kv['format'], $art !== 'normal');
+            $daten['format_manuell'] = (bool) ($kv['format_manual'] ?? false);
         }
 
         if ($update && $status->serie_id) {

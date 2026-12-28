@@ -27,6 +27,7 @@ import KvPostActions from '@/Components/Kv/KvPostActions.vue'
 import KvCalendarPanel from '@/Components/Kv/KvCalendarPanel.vue'
 import KvProjectFiles from '@/Components/Kv/KvProjectFiles.vue'
 import KvPublicLink from '@/Components/Kv/KvPublicLink.vue'
+import KvFormat from '@/Components/Kv/KvFormat.vue'
 import Input from '@/Components/Form/Input.vue'
 import { usePage } from '@inertiajs/vue3'
 
@@ -60,7 +61,9 @@ const form = useForm({
   kv: {
     title: post?.kv?.title || '',
     type: post?.kv?.type || 'normal',
-    event: post?.kv?.type === 'termin' ? post.kv.calendar_path || '' : ''
+    event: post?.kv?.type === 'termin' ? post.kv.calendar_path || '' : '',
+    format: post?.kv?.format || 'feed',
+    format_manual: post?.kv?.format_manual || false
   }
 })
 
@@ -95,6 +98,21 @@ onMounted(() => {
 const original = computed(() => getOriginalVersion(form.versions) || form.versions[0])
 const body = computed(() => original.value?.content?.[0]?.body || '')
 const media = computed(() => original.value?.content?.[0]?.media || [])
+
+// Instagram shares a single video as a reel. As long as nobody chose the format by hand,
+// follow the content: one video → reel; anything else that was a reel → feed.
+const formatAutoNote = computed(() =>
+  !form.kv.format_manual && form.kv.format === 'reel' ? 'Set automatically – Instagram shares a single video as a reel.' : ''
+)
+watch(
+  () => media.value.map(item => `${item.id}:${item.is_video ? 1 : 0}`).join(','),
+  () => {
+    if (form.kv.format_manual || isCalendarPost.value || !editAllowed.value) return
+    const singleVideo = media.value.length === 1 && media.value[0].is_video
+    if (singleVideo && form.kv.format !== 'reel') form.kv.format = 'reel'
+    else if (!singleVideo && form.kv.format === 'reel') form.kv.format = 'feed'
+  }
+)
 
 const store = data => {
   router.post(route('mixpost.posts.store'), data, {
@@ -163,7 +181,9 @@ const save = () => {
     kv: {
       title: form.kv.title,
       type: form.kv.type === 'serie' ? null : form.kv.type,
-      event: form.kv.event
+      event: form.kv.event,
+      format: form.kv.format,
+      format_manual: form.kv.format_manual
     }
   }
 
@@ -290,6 +310,8 @@ watch(
 
                   <ProfilePicker v-model="form.profiles" :disabled="!editAllowed" />
 
+                  <KvFormat :form="form" :sharepics="isCalendarPost" :disabled="!editAllowed" :auto-note="formatAutoNote" />
+
                   <template v-if="isCalendarPost">
                     <KvDueDate :form="form" :disabled="!editAllowed" :reminder-override="post?.kv?.reminder_minutes ?? null" />
 
@@ -316,6 +338,7 @@ watch(
                     <KvPreview
                       :body="body"
                       :media="media"
+                      :format="form.kv.format"
                       :profile="($page.props.kv?.profiles || []).find(p => p.id === form.profiles[0]) || null"
                     />
                   </template>

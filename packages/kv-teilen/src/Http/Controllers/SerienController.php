@@ -20,7 +20,7 @@ class SerienController extends Controller
     {
         return Inertia::render('KvSeries', [
             'series' => Serie::orderBy('name')->get()->map(fn (Serie $s) => [
-                ...$s->only(['id', 'name', 'titel_vorlage', 'bereich', 'zeitraum', 'bezug', 'rhythmus',
+                ...$s->only(['id', 'name', 'titel_vorlage', 'bereich', 'format', 'zeitraum', 'bezug', 'rhythmus',
                     'wochentag', 'monatstag', 'uhrzeit', 'vorwarnung_minuten', 'vorlauf_tage', 'aktiv']),
                 'profile' => $s->profile ?? [],
                 'tags' => $s->tags ?? [],
@@ -43,6 +43,7 @@ class SerienController extends Controller
             'tags' => ['array'],
             'tags.*' => ['integer'],
             'bereich' => ['required', 'string', 'max:60', 'regex:/^[a-z0-9-]+$/'],
+            'format' => ['nullable', Rule::in(['feed', 'story'])],
             'zeitraum' => ['required', Rule::in(['monat', 'woche'])],
             'bezug' => ['required', Rule::in(['aktuell', 'naechster'])],
             'rhythmus' => ['required', Rule::in(['woechentlich', 'monatlich'])],

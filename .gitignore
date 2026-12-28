@@ -19,3 +19,7 @@ vendor/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Obsidian: persönliche Fensteranordnung nicht ins Repo
+docs/.obsidian/workspace*.json
+docs/.obsidian/cache

@@ -9,6 +9,7 @@ import EmojiPicker from '@/Components/Package/EmojiPicker.vue'
 import PostMedia from '@/Components/Post/PostMedia.vue'
 import Flex from '../Layout/Flex.vue'
 import { htmlToText } from '@/Composables/useKv'
+import useMediaChecks from '@/Composables/useMediaChecks'
 
 const props = defineProps({
   form: {
@@ -29,6 +30,10 @@ const updateContent = (contentIndex, key, value) => {
 
 const length = body => htmlToText(body).length
 
+// KV Emsland: Instagram format of the post (feed / story / reel)
+const format = computed(() => props.form.kv?.format || 'feed')
+const checks = useMediaChecks(computed(() => content.value[0]?.media || []), format)
+
 const { insertEmoji, focusEditor } = useEditor()
 </script>
 <template>
@@ -43,6 +48,7 @@ const { insertEmoji, focusEditor } = useEditor()
         <template #default>
           <PostMedia
             :media="item.media"
+            :hints="checks.perItem"
             @insert="updateContent(index, 'media', [...item.media, ...$event])"
           />
 
@@ -56,7 +62,23 @@ const { insertEmoji, focusEditor } = useEditor()
               />
             </Flex>
 
-            <div class="text-xs text-fg-neutral-secondary">{{ length(item.body) }} / 2200</div>
+            <div
+              v-if="checks.show"
+              class="flex min-w-0 items-start gap-xxs text-xs text-fg-warning mx-s"
+            >
+              <span aria-hidden="true">⚠</span>
+              <span class="min-w-0">
+                <template v-for="hint in checks.postHints" :key="hint">{{ hint }} </template>
+                <template v-if="checks.flagged">
+                  {{ checks.flagged }} of {{ item.media.length }} {{ item.media.length === 1 ? 'item needs' : 'items need' }}
+                  attention (hover the <b>!</b>).
+                </template>
+                <span class="block text-fg-neutral-secondary">Recommended: {{ checks.recommend }}</span>
+              </span>
+            </div>
+
+            <div v-if="format === 'story'" class="shrink-0 text-xs text-fg-neutral-secondary">Story · no caption</div>
+            <div v-else class="shrink-0 text-xs text-fg-neutral-secondary">{{ length(item.body) }} / 2200</div>
           </Flex>
         </template>
       </Editor>

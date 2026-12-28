@@ -39,7 +39,7 @@ class Texte
     /** $minuten = tatsächliche Zeit bis zum Termin */
     public static function vorwarnung(Beitrag $b, int $minuten): string
     {
-        return "⏰ In ".self::dauer($minuten)." soll der Beitrag „{$b->kurz()}“ online gehen ({$b->terminText()}).\n\n👉 {$b->link()}";
+        return "⏰ In ".self::dauer($minuten)." soll ".Format::mitArtikel($b->format())." „{$b->kurz()}“ online gehen ({$b->terminText()}).\n\n👉 {$b->link()}";
     }
 
     public static function termin(Beitrag $b): string
@@ -53,15 +53,19 @@ class Texte
         $wie = $b->art() === 'normal'
             ? 'In Mixpost auf „Share now“ klicken.'
             : 'In Mixpost öffnen – die Sharepics kommen aus dem Kalender-Tool.';
+        if ($b->format() === 'story') {
+            $wie .= ' Beim Teilen „Instagram Stories“ wählen.';
+        }
+        $was = Format::wort($b->format());
 
-        return "📣 Jetzt posten{$auf}: „{$b->kurz()}“\n{$collab}{$wie}\n\n👉 {$b->link()}";
+        return "📣 Jetzt ".($was !== '' ? $was.' ' : '')."posten{$auf}: „{$b->kurz()}“\n{$collab}{$wie}\n\n👉 {$b->link()}";
     }
 
     public static function nachfrage(Beitrag $b): string
     {
         $auf = ($p = $b->profile()->first()) ? ' auf @'.$p->handle : '';
 
-        return "❓ Wurde der Beitrag „{$b->kurz()}“{$auf} tatsächlich gepostet?\n".
+        return "❓ Wurde ".Format::mitArtikel($b->format())." „{$b->kurz()}“{$auf} tatsächlich gepostet?\n".
             "Termin war {$b->terminText()}.\n\n".
             "Wenn ja: bitte in Mixpost auf „Mark as posted“ klicken. Wenn nicht: jetzt nachholen oder den Termin verschieben.\n\n".
             "👉 {$b->link()}";

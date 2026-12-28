@@ -82,6 +82,9 @@
         <h1>{{ $titel }}</h1>
         <div class="meta">
             <span class="chip status">{{ $status }}</span>
+            @if ($format !== 'feed')
+                <span class="chip">{{ $format === 'story' ? '📱 Story' : '🎬 Reel' }}</span>
+            @endif
             <span class="chip">📅 {{ $termin ?? 'noch kein Termin' }}</span>
             @foreach ($profile as $i => $p)
                 <a class="chip {{ $i === 0 ? 'haupt' : '' }}" href="https://www.instagram.com/{{ rawurlencode($p->handle) }}/"
@@ -101,10 +104,12 @@
     @endif
 
     <section class="karte">
-        <h2>Text</h2>
+        <h2>{{ $format === 'story' ? 'Notiz (Storys haben keine Bildunterschrift)' : 'Text' }}</h2>
         @if (trim($text) !== '')
             <p class="text">{{ $text }}</p>
-            <div class="zaehler">{{ mb_strlen($text) }} / 2.200 Zeichen · {{ $hashtags }} / 5 Hashtags</div>
+            @if ($format !== 'story')
+                <div class="zaehler">{{ mb_strlen($text) }} / 2.200 Zeichen · {{ $hashtags }} / 5 Hashtags</div>
+            @endif
         @else
             <p class="leer">Noch kein Text.</p>
         @endif

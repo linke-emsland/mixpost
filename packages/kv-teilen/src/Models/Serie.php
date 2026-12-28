@@ -10,7 +10,7 @@ class Serie extends Model
     protected $table = 'kv_serien';
 
     protected $fillable = [
-        'name', 'titel_vorlage', 'profile', 'tags', 'bereich', 'zeitraum', 'bezug', 'rhythmus',
+        'name', 'titel_vorlage', 'profile', 'tags', 'bereich', 'format', 'zeitraum', 'bezug', 'rhythmus',
         'wochentag', 'monatstag', 'uhrzeit', 'vorwarnung_minuten', 'vorlauf_tage', 'aktiv',
     ];
 

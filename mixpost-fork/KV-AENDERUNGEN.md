@@ -60,3 +60,13 @@ Alles, was für den KV Emsland geändert wurde – wichtig für spätere Mixpost
 
 ## Kommentare zu entfernten Bildern (28.12.2026)
 - Components/Kv/KvComments.vue – „Image 2 (removed) · bild-2.jpg“ statt „Removed image“
+
+## Format Feed/Story/Reel und Bild-Hinweise (29.12.2026)
+- src/Http/Resources/MediaResource.php – Feld `kv` (Maße, JPEG-Qualität, Farbprofil aus KvEmsland\…\MedienPruefung)
+- src/Http/Requests/PostFormRequest.php – kv.format, kv.format_manual
+- Pages/Posts/CreateEdit.vue – Format-Auswahl, ein einzelnes Video → automatisch Reel
+- Components/Post/PostForm.vue, Components/Post/PostMedia.vue – „!“ an Bildern, Sammelhinweis, Story ohne Zeichenzähler
+- Components/Kv/KvPreview.vue – Story-/Reel-Rahmen mit verdeckten Bereichen
+- Components/Post/PostItem.vue, Components/Calendar/CalendarPostItem.vue – Abzeichen Story/Reel
+- Pages/KvSeries.vue – Format Feed/Story
+- neu: Composables/useMediaChecks.js, Components/Kv/KvFormat.vue

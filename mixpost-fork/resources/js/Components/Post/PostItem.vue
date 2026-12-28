@@ -121,7 +121,10 @@ const date = computed(() => {
 
       <div class="flex-1 min-w-0 text-sm text-left wrap-break-word">
         <!-- KV Emsland: title + type -->
-        <div v-if="item.kv?.title || item.kv?.type !== 'normal'" class="flex items-center gap-xs mb-px">
+        <div
+          v-if="item.kv?.title || item.kv?.type !== 'normal' || (item.kv?.format && item.kv.format !== 'feed')"
+          class="flex items-center gap-xs mb-px"
+        >
           <span v-if="item.kv?.title" class="font-semibold truncate">{{ item.kv.title }}</span>
           <span
             v-if="item.kv?.type === 'termin'"
@@ -132,6 +135,11 @@ const date = computed(() => {
             v-if="item.kv?.type === 'serie'"
             class="shrink-0 rounded-full bg-container-neutral px-1.5 text-[11px] text-fg-neutral-secondary"
             >Recurring</span
+          >
+          <span
+            v-if="item.kv?.format === 'story' || item.kv?.format === 'reel'"
+            class="shrink-0 rounded-full bg-primary-500/15 px-1.5 text-[11px] text-primary-600 dark:text-primary-300"
+            >{{ item.kv.format === 'story' ? 'Story' : 'Reel' }}</span
           >
         </div>
         <div

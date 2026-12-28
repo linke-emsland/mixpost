@@ -153,6 +153,11 @@ const kvOriginal = computed(() => props.item.versions.find(v => v.is_original) |
         class="text-left text-sm line-clamp-2 break-words"
         :class="{ 'text-fg-neutral-secondary italic': isEmpty, 'mt-xs': content.media }"
       >
+        <span
+          v-if="item.kv?.format === 'story' || item.kv?.format === 'reel'"
+          class="mr-xxs rounded-full bg-primary-500/15 px-1 text-[10px] not-italic text-primary-600 dark:text-primary-300"
+          >{{ item.kv.format === 'story' ? 'Story' : 'Reel' }}</span
+        >
         <span v-if="item.kv?.title" class="font-semibold not-italic text-fg-neutral-primary">{{ item.kv.title }}</span>
         <template v-else>{{ isEmpty ? (item.kv?.type !== 'normal' ? 'Calendar tool' : 'Empty post') : content.excerpt }}</template>
       </div>
@@ -183,6 +188,7 @@ const kvOriginal = computed(() => props.item.versions.find(v => v.is_original) |
         :body="kvOriginal?.content?.[0]?.body || ''"
         :media="kvOriginal?.content?.[0]?.media || []"
         :profile="item.kv_profiles?.[0] || null"
+        :format="item.kv?.format || 'feed'"
       />
     </template>
     <template #footer>

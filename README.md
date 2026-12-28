@@ -1,5 +1,7 @@
 # Mixpost für den KV Emsland
 
+**Kurzanleitung für die Nutzung:** [docs/Anleitung.md](docs/Anleitung.md) · **API und Webhook für n8n:** [docs/API-und-Webhook.md](docs/API-und-Webhook.md)
+
 Social-Media-Planung für Die Linke Emsland – auf Basis von [Mixpost Lite](https://github.com/inovector/mixpost) 3.0.1,
 umgebaut zu einem schlanken Tool für Instagram/Facebook ohne verbundene Konten:
 

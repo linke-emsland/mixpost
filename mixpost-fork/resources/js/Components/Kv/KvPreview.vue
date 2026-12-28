@@ -7,8 +7,13 @@ import { htmlToText } from '@/Composables/useKv'
 const props = defineProps({
   body: { type: String, default: '' },
   media: { type: Array, default: () => [] },
-  profile: { type: Object, default: null } // main profile
+  profile: { type: Object, default: null }, // main profile
+  format: { type: String, default: 'feed' } // feed | story | reel
 })
+
+const vertical = computed(() => props.format === 'story' || props.format === 'reel')
+// Areas Instagram covers in stories/reels (profile name on top, reply box / caption and buttons below)
+const showSafe = ref(true)
 
 // Approximate values: Instagram shows ~125 characters before "… more" in the feed,
 // Facebook a bit more on mobile. Captions on Instagram can have at most 2,200 characters and – since Dec 2025 – 5 hashtags.
@@ -63,7 +68,11 @@ const touchEnd = e => {
   <div>
     <div class="flex items-center justify-between mb-xs">
       <div class="text-xs font-medium text-fg-neutral-secondary">Preview (approximate)</div>
-      <div class="inline-flex rounded-full border border-border p-0.5 text-xs">
+      <label v-if="vertical" class="inline-flex items-center gap-xxs text-xs text-fg-neutral-secondary cursor-pointer">
+        <input v-model="showSafe" type="checkbox" class="accent-primary-500" />
+        Show covered areas
+      </label>
+      <div v-else class="inline-flex rounded-full border border-border p-0.5 text-xs">
         <button
           v-for="item in ['instagram', 'facebook']"
           :key="item"
@@ -78,9 +87,66 @@ const touchEnd = e => {
     </div>
 
     <div class="flex justify-center" @touchstart.passive="touchStart" @touchend.passive="touchEnd">
+      <!-- Story / Reel: upright 9:16 frame -->
+      <div
+        v-if="vertical"
+        class="relative w-full max-w-[280px] aspect-[9/16] overflow-hidden rounded-[18px] bg-black text-white text-[12px] shadow-sm"
+      >
+        <template v-if="current">
+          <video v-if="current.is_video" :src="current.url" class="absolute inset-0 size-full object-cover" muted playsinline />
+          <img v-else :src="current.url || current.thumb_url" :alt="current.name" class="absolute inset-0 size-full object-cover" />
+        </template>
+        <div v-else class="absolute inset-0 flex items-center justify-center text-neutral-400">
+          {{ format === 'reel' ? 'No video yet' : 'No image yet' }}
+        </div>
+
+        <!-- covered areas -->
+        <template v-if="showSafe">
+          <div class="absolute inset-x-0 top-0 h-[14%] bg-red-500/25 border-b border-dashed border-red-400" />
+          <div class="absolute inset-x-0 bottom-0 bg-red-500/25 border-t border-dashed border-red-400" :class="format === 'reel' ? 'h-[25%]' : 'h-[18%]'" />
+          <div v-if="format === 'reel'" class="absolute right-0 top-[40%] bottom-[25%] w-[16%] bg-red-500/25 border-l border-dashed border-red-400" />
+        </template>
+
+        <!-- Story chrome -->
+        <template v-if="format === 'story'">
+          <div class="absolute inset-x-2 top-2 flex gap-0.5">
+            <span
+              v-for="(item, index) in Math.max(media.length, 1)"
+              :key="index"
+              class="h-0.5 grow rounded-full"
+              :class="index <= slide ? 'bg-white' : 'bg-white/40'"
+            />
+          </div>
+          <div class="absolute left-2 top-4 flex items-center gap-1.5">
+            <span class="size-6 rounded-full border border-white/70 bg-white/20" />
+            <span class="font-semibold drop-shadow">{{ handle }}</span>
+          </div>
+          <div class="absolute inset-x-2 bottom-3 flex items-center gap-2">
+            <span class="grow rounded-full border border-white/70 px-3 py-1.5 text-white/80">Send message</span>
+            <span>♡</span><span>➤</span>
+          </div>
+          <template v-if="media.length > 1">
+            <button type="button" class="absolute left-0 top-[20%] bottom-[20%] w-1/3 cursor-pointer" aria-label="Previous story" @click="move(-1)" />
+            <button type="button" class="absolute right-0 top-[20%] bottom-[20%] w-1/3 cursor-pointer" aria-label="Next story" @click="move(1)" />
+          </template>
+        </template>
+
+        <!-- Reel chrome -->
+        <template v-else>
+          <div class="absolute right-2 bottom-[27%] flex flex-col items-center gap-3 text-base drop-shadow"><span>♡</span><span>💬</span><span>➤</span></div>
+          <div class="absolute left-3 right-[18%] bottom-4 drop-shadow">
+            <div class="flex items-center gap-1.5 mb-1">
+              <span class="size-6 rounded-full border border-white/70 bg-white/20" />
+              <span class="font-semibold">{{ handle }}</span>
+            </div>
+            <div class="line-clamp-2 break-words">{{ text || 'No caption yet' }}</div>
+          </div>
+        </template>
+      </div>
+
       <!-- Instagram -->
       <div
-        v-if="view === 'instagram'"
+        v-else-if="view === 'instagram'"
         class="w-full max-w-[360px] rounded-default border border-border bg-white text-[13px] text-black shadow-sm"
       >
         <div class="flex items-center gap-xs px-s py-xs">
@@ -170,9 +236,13 @@ const touchEnd = e => {
       </div>
     </div>
 
-    <div class="mt-xs flex flex-wrap justify-center gap-x-m gap-y-xxs text-xs text-fg-neutral-secondary">
+    <div v-if="format === 'story'" class="mt-xs text-center text-xs text-fg-neutral-secondary">
+      Stories have no caption.<template v-if="media.length > 1"> {{ media.length }} stories – tap left/right to flip.</template>
+    </div>
+    <div v-else class="mt-xs flex flex-wrap justify-center gap-x-m gap-y-xxs text-xs text-fg-neutral-secondary">
       <span :class="{ 'text-fg-error font-semibold': text.length > IG_MAX }">{{ text.length }} / {{ IG_MAX }} characters</span>
-      <span>Instagram shows ~{{ IG_CUT }} before "more"</span>
+      <span v-if="format === 'reel'">Reels show about 2 lines of caption</span>
+      <span v-else>Instagram shows ~{{ IG_CUT }} before "more"</span>
       <span :class="{ 'text-fg-error font-semibold': hashtags > IG_MAX_HASHTAGS }">{{ hashtags }} / {{ IG_MAX_HASHTAGS }} hashtags</span>
     </div>
   </div>

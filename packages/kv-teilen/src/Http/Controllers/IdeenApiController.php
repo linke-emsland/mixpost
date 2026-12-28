@@ -16,6 +16,7 @@ use KvEmsland\MixpostTeilen\Models\Beitragsstatus;
 use KvEmsland\MixpostTeilen\Models\Kommentar;
 use KvEmsland\MixpostTeilen\Models\Profile;
 use KvEmsland\MixpostTeilen\Support\Beitrag;
+use KvEmsland\MixpostTeilen\Support\Format;
 use KvEmsland\MixpostTeilen\Support\Kalender;
 use Throwable;
 
@@ -28,6 +29,7 @@ use Throwable;
  *
  * Felder (alle optional außer text bei regulären Beiträgen):
  *   art               "normal" (Standard) | "termin" (Event post, Sharepics aus dem Kalender-Tool)
+ *   format            "feed" (Standard) | "story" | "reel" (ein Video; nicht bei art = termin)
  *   event             Zetkin-ID oder -Link (bei art = termin)
  *   text              Beitragstext (Pflicht bei art = normal beim Anlegen)
  *   titel             interner Titel
@@ -45,6 +47,7 @@ class IdeenApiController extends Controller
         return [
             'art' => ['nullable', Rule::in(['normal', 'termin'])],
             'event' => ['nullable', 'string', 'max:255'],
+            'format' => ['nullable', Rule::in(Format::ALLE)],
             'text' => [$neu && $art !== 'termin' ? 'required' : 'nullable', 'string', 'max:5000'],
             'titel' => ['nullable', 'string', 'max:160'],
             'termin' => ['nullable', 'string', 'max:40'],
@@ -137,6 +140,10 @@ class IdeenApiController extends Controller
             }
         }
 
+        if ($art !== 'normal' && ($daten['format'] ?? null) === 'reel') {
+            return response()->json(['ok' => false, 'fehler' => 'Event posts können kein Reel sein (Sharepics).'], 422);
+        }
+
         if (! empty($daten['extern_id'])) {
             $belegt = Beitragsstatus::where('extern_id', $daten['extern_id'])->when($post, fn ($q) => $q->where('post_id', '!=', $post->id))->exists();
             if ($belegt) {
@@ -192,6 +199,10 @@ class IdeenApiController extends Controller
             }
             if ($eventPfad) {
                 $meta['kalender_pfad'] = $eventPfad;
+            }
+            if (! empty($daten['format'])) {
+                $meta['format'] = Format::normal($daten['format'], $art !== 'normal');
+                $meta['format_manuell'] = true;
             }
             if ($request->has('vorwarnung_minuten')) {
                 $meta['vorwarnung_minuten'] = $daten['vorwarnung_minuten'];

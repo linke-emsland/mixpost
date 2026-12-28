@@ -17,6 +17,8 @@ class PostFormRequest extends FormRequest
             'kv.title' => ['nullable', 'string', 'max:160'],
             'kv.type' => ['nullable', 'in:normal,termin'],
             'kv.event' => ['nullable', 'string', 'max:255'],
+            'kv.format' => ['nullable', 'in:feed,story,reel'],
+            'kv.format_manual' => ['nullable', 'boolean'],
             'tags' => ['array'],
             'tags.*' => ['integer'],
             'date' => ['nullable', 'date', 'date_format:Y-m-d'],

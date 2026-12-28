@@ -20,6 +20,10 @@ class MediaResource extends JsonResource
             'is_video' => $this->isVideo(),
             'credit_url' => $this->credit_url ?? null,
             'download_data' => $this->download_data ?? null,
+            // KV Emsland: size, JPEG quality, colour profile – for the hints in the editor
+            'kv' => class_exists(\KvEmsland\MixpostTeilen\Support\MedienPruefung::class)
+                ? \KvEmsland\MixpostTeilen\Support\MedienPruefung::fakten($this->resource)
+                : null,
         ];
     }
 }
