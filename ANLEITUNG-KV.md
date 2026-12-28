@@ -172,7 +172,8 @@ Zurückspielen (überschreibt die Datenbank!):
 
 ## Mixpost-Update später
 
-Der Fork gehört zu Mixpost **3.0.1**. Der Build bricht ab, wenn das Basis-Image eine andere Version hat.
+Der Fork gehört zu Mixpost **3.0.1**; das Basis-Image ist im `Dockerfile` fest auf `inovector/mixpost:v3.0.1` gesetzt.
+Der Build bricht ab, wenn das Basis-Image eine andere Version hat.
 Update = neue Mixpost-Version holen, die Dateien aus `mixpost-fork/KV-AENDERUNGEN.md` übertragen, testen.
 
 ## Später auf den Server

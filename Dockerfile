@@ -5,7 +5,8 @@
 # Der Fork basiert auf inovector/mixpost 3.0.1. Das Basis-Image muss genau diese Version enthalten,
 # sonst bricht der Build unten mit einer Meldung ab.
 
-ARG MIXPOST_IMAGE=inovector/mixpost:latest
+# Fest auf die Version des Forks – nicht :latest, sonst bricht ein neues Mixpost-Release den Build
+ARG MIXPOST_IMAGE=inovector/mixpost:v3.0.1
 
 FROM node:22-slim AS oberflaeche
 WORKDIR /src
