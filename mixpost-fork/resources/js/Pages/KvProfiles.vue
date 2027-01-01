@@ -1,4 +1,5 @@
 <script setup>
+import { t } from '@/Kv/sprache'
 // KV Emsland: Instagram profiles and the Telegram group that gets the messages for each of them.
 import { reactive, ref } from 'vue'
 import { Head, router } from '@inertiajs/vue3'
@@ -63,7 +64,7 @@ const create = () => {
 }
 
 const remove = profile => {
-  if (confirm(`Delete @${profile.handle}? Posts keep their text, but lose this profile.`)) {
+  if (confirm(t('Delete @{handle}? Posts keep their text, but lose this profile.', { handle: profile.handle }))) {
     router.delete(route('kv.profiles.delete', { profile: profile.id }), options)
   }
 }
@@ -102,7 +103,7 @@ const move = (index, step) => {
             <Input v-model="edit.name" placeholder="Name" />
             <Input v-model="edit.handle" placeholder="handle" />
             <Input v-model="edit.telegram_gruppe" placeholder="empty = default group" />
-            <Input v-model="edit.hours" type="number" min="0" max="336" step="0.5" :placeholder="`default ${hoursLabel(standard_vorwarnung)}`" />
+            <Input v-model="edit.hours" type="number" min="0" max="336" step="0.5" :placeholder="t('default {hours}', { hours: hoursLabel(standard_vorwarnung) })" />
             <div class="flex gap-xs">
               <PrimaryButton size="sm" @click="saveEdit(profile.id)">Save</PrimaryButton>
               <TertiaryButton size="sm" @click="editing = null">Cancel</TertiaryButton>

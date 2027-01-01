@@ -3,6 +3,7 @@ import { onUnmounted, provide, reactive } from 'vue'
 import { router } from '@inertiajs/vue3'
 import Notifications from '@/Components/Util/Notifications.vue'
 import Preloader from '@/Components/Util/Preloader.vue'
+import KvPopups from '@/Components/Kv/KvPopups.vue'
 
 const context = reactive({
   showAside: false,
@@ -66,5 +67,6 @@ onUnmounted(() => {
     </transition>
 
     <Notifications />
+    <KvPopups v-if="$page.props.auth?.user" />
   </div>
 </template>

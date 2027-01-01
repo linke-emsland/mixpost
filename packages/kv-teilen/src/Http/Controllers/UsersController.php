@@ -26,14 +26,20 @@ class UsersController extends Controller
     {
         $klasse = $this->klasse();
 
+        $users = $klasse::query()->orderBy('name')->get();
+        $zuletzt = \KvEmsland\MixpostTeilen\Support\Nutzer::zuletztDa($users->pluck('id')->all());
+        $zone = \KvEmsland\MixpostTeilen\Support\Beitrag::zeitzone();
+
         return Inertia::render('KvUsers', [
-            'users' => $klasse::query()->orderBy('name')->get()->map(fn ($u) => [
+            'users' => $users->map(fn ($u) => [
                 'id' => $u->id,
                 'name' => $u->name,
                 'email' => $u->email,
                 'created_at' => $u->created_at?->toDateString(),
                 'admin' => Admin::ist($u),
                 'self' => $u->id === $request->user()->id,
+                'last_seen' => ($z = $zuletzt[$u->id] ?? null) ? \Illuminate\Support\Carbon::parse($z)->diffForHumans() : null,
+                'last_seen_at' => $z ? \Illuminate\Support\Carbon::parse($z)->tz($zone)->format('d.m.Y H:i') : null,
             ])->values(),
         ]);
     }

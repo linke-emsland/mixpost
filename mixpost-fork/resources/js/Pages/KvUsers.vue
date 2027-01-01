@@ -1,4 +1,5 @@
 <script setup>
+import { t } from '@/Kv/sprache'
 // KV Emsland · Admin Console → Users. Passwords are random and shown exactly once; afterwards nobody can see them.
 import { reactive, ref } from 'vue'
 import { Head, router } from '@inertiajs/vue3'
@@ -32,7 +33,7 @@ const loginUrl = window.location.origin
 const errorText = error => {
   const data = error?.response?.data
   if (data?.errors) return Object.values(data.errors).flat().join(' ')
-  return data?.message || 'Something went wrong.'
+  return data?.message || t('Something went wrong.')
 }
 
 const reload = () => router.reload({ only: ['users'] })
@@ -52,7 +53,7 @@ const create = async () => {
 }
 
 const resetPassword = async user => {
-  if (!confirm(`Give ${user.name} a new random password? The old one stops working right away.`)) return
+  if (!confirm(t('Give {name} a new random password? The old one stops working right away.', { name: user.name }))) return
   try {
     const { data } = await axios.post(route('kv.users.password', { user: user.id }))
     shown.value = { ...data, kind: 'reset' }
@@ -62,7 +63,7 @@ const resetPassword = async user => {
 }
 
 const remove = async user => {
-  if (!confirm(`Delete ${user.name}? Their posts stay, they just can no longer log in.`)) return
+  if (!confirm(t('Delete {name}? Their posts stay, they just can no longer log in.', { name: user.name }))) return
   try {
     await axios.delete(route('kv.users.delete', { user: user.id }))
     notify('success', `${user.name} deleted.`)
@@ -96,14 +97,14 @@ const closeShown = () => {
       </p>
 
       <div class="rounded-default border border-border bg-surface divide-y divide-border">
-        <div class="hidden md:grid grid-cols-[1.2fr_1.5fr_auto_auto] gap-s px-m py-xs text-xs font-medium text-fg-neutral-secondary">
-          <span>Name</span><span>E-mail</span><span>Since</span><span />
+        <div class="hidden md:grid grid-cols-[1.2fr_1.5fr_90px_130px_210px] gap-s px-m py-xs text-xs font-medium text-fg-neutral-secondary">
+          <span>Name</span><span>E-mail</span><span>Since</span><span>Last seen</span><span />
         </div>
 
         <div
           v-for="user in users"
           :key="user.id"
-          class="px-m py-s grid md:grid-cols-[1.2fr_1.5fr_auto_auto] gap-xs md:gap-s md:items-center"
+          class="px-m py-s grid md:grid-cols-[1.2fr_1.5fr_90px_130px_210px] gap-xs md:gap-s md:items-center"
         >
           <span class="font-medium flex items-center gap-xs min-w-0">
             <span class="truncate">{{ user.name }}</span>
@@ -112,6 +113,9 @@ const closeShown = () => {
           </span>
           <span class="text-sm truncate">{{ user.email }}</span>
           <span class="text-xs text-fg-neutral-secondary">{{ user.created_at }}</span>
+          <span class="text-xs text-fg-neutral-secondary" :title="user.last_seen_at || ''">
+            <span class="md:hidden">{{ $t('Last seen') }}: </span>{{ user.last_seen || $t('never') }}
+          </span>
           <div class="flex items-center gap-xxs">
             <SecondaryButton size="xs" @click="resetPassword(user)">New password</SecondaryButton>
             <TertiaryButton v-if="!user.admin && !user.self" size="xs" class="text-fg-error!" @click="remove(user)">

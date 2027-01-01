@@ -1,4 +1,5 @@
 <script setup>
+import { t } from '@/Kv/sprache'
 // KV Emsland: rough preview of the post on Instagram and Facebook – not pixel-perfect,
 // just enough to see roughly how it will look and where the caption gets cut off.
 import { computed, ref } from 'vue'
@@ -25,7 +26,7 @@ const IG_MAX_HASHTAGS = 5
 const text = computed(() => htmlToText(props.body))
 const hashtags = computed(() => (text.value.match(/#[\p{L}\p{N}_]+/gu) || []).length)
 const handle = computed(() => props.profile?.handle || 'your.profile')
-const pageName = computed(() => props.profile?.name || 'Your page')
+const pageName = computed(() => props.profile?.name || t('Your page'))
 
 const view = ref('instagram')
 const slide = ref(0)

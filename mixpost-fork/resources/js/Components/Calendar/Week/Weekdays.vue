@@ -71,8 +71,8 @@ const items = computed(() => {
         <div class="text-sm">{{ item.date }}</div>
 
         <span class="uppercase text-sm">
-          <span class="hidden sm:block">{{ item.name }}</span>
-          <span class="block sm:hidden">{{ item.name_short }}</span>
+          <span class="hidden sm:block">{{ $t(item.name) }}</span>
+          <span class="block sm:hidden">{{ $t(item.name).charAt(0) }}</span>
         </span>
       </div>
     </div>

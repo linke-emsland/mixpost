@@ -1,4 +1,5 @@
 <script setup>
+import { t } from '@/Kv/sprache'
 // KV Emsland: working files (Affinity, Photoshop, video projects …) of a post.
 // They live in a shared folder of the party cloud – Mixpost only creates/lists the folder,
 // upload happens in the cloud tab, download comes straight from the cloud.
@@ -60,7 +61,7 @@ const upload = async () => {
 }
 
 const remove = async file => {
-  if (!confirm(`Delete "${file.name}" from the cloud? This cannot be undone here.`)) return
+  if (!confirm(t('Delete "{name}" from the cloud? This cannot be undone here.', { name: file.name }))) return
 
   try {
     await axios.delete(route('kv.posts.files.delete', { post: kv.postId }), { data: { pfad: file.pfad } })

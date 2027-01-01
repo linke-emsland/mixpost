@@ -1,4 +1,5 @@
 <script setup>
+import { t } from '@/Kv/sprache'
 import { computed } from 'vue'
 import { Link } from '@inertiajs/vue3'
 import Alert from '@/Components/Util/Alert.vue'
@@ -21,7 +22,7 @@ const items = computed(() => {
   if (failed) {
     list.push({
       key: 'failed',
-      message: failed === 1 ? '1 post failed to publish' : `${failed} posts failed to publish`,
+      message: failed === 1 ? t('1 post failed to publish') : t('{n} posts failed to publish', { n: failed }),
       href: route('mixpost.posts.index', { status: 'failed' })
     })
   }

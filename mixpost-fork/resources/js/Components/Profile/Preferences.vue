@@ -1,4 +1,6 @@
 <script setup>
+import { ref } from 'vue'
+import { router, usePage } from '@inertiajs/vue3'
 import useNotifications from '@/Composables/useNotifications'
 import useAppearance from '@/Composables/useAppearance'
 import PrimaryButton from '@/Components/Button/PrimaryButton.vue'
@@ -30,6 +32,16 @@ const APPEARANCES = [
   { value: 'system', label: 'System' }
 ]
 
+// KV Emsland: Sprache der Oberfläche, gilt sofort und nur für dich
+const language = ref(usePage().props.kv?.locale || 'de')
+const saveLanguage = value => {
+  language.value = value
+  router.post(route('kv.language'), { sprache: value }, {
+    preserveScroll: true,
+    onSuccess: () => notify('success', 'Language changed')
+  })
+}
+
 const save = () => {
   props.form.put(route('mixpost.profile.updatePreferences'), {
     preserveScroll: true,
@@ -45,6 +57,22 @@ const save = () => {
     <Error v-for="(error, key) in form.errors" :key="key" :message="error" class="mb-xs" />
 
     <HorizontalGroup>
+      <template #title>Language</template>
+      <template #description>Only for you. Applies right away.</template>
+
+      <div class="flex flex-wrap items-center gap-base">
+        <Label wraps-control>
+          <Radio :checked="language" value="de" @update:checked="saveLanguage('de')" />
+          Deutsch
+        </Label>
+        <Label wraps-control>
+          <Radio :checked="language" value="en" @update:checked="saveLanguage('en')" />
+          English
+        </Label>
+      </div>
+    </HorizontalGroup>
+
+    <HorizontalGroup class="mt-base">
       <template #title>Timezone</template>
 
       <div>
@@ -101,7 +129,7 @@ const save = () => {
       <div class="flex flex-wrap items-center gap-base">
         <Label v-for="option in APPEARANCES" :key="option.value" wraps-control>
           <Radio v-model:checked="form.appearance" :value="option.value" />
-          {{ option.label }}
+          {{ $t(option.label) }}
         </Label>
       </div>
     </HorizontalGroup>

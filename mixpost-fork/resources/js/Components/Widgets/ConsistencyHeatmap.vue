@@ -1,4 +1,5 @@
 <script setup>
+import { t } from '@/Kv/sprache'
 import { computed } from 'vue'
 import Panel from '@/Components/Surface/Panel.vue'
 import Badge from '@/Components/DataDisplay/Badge.vue'
@@ -25,7 +26,7 @@ const LEGEND = [
   'Medium-low contributions.',
   'Medium-high contributions.',
   'High contributions.'
-]
+].map(text => t(text))
 
 const maxCount = computed(() =>
   props.consistency.weeks.reduce(

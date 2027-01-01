@@ -1,4 +1,5 @@
 <script setup>
+import { t } from '@/Kv/sprache'
 // KV Emsland: read-only public link to this post (no login; guests can read comments, not write them).
 import { onMounted, ref } from 'vue'
 import { useKvPost, copyText } from '@/Composables/useKv'
@@ -44,7 +45,7 @@ const copy = async () => {
 }
 
 const turnOff = async () => {
-  if (!confirm('Turn off the public link? Anyone who has it will no longer see the post. You can create a new one later.')) return
+  if (!confirm(t('Turn off the public link? Anyone who has it will no longer see the post. You can create a new one later.'))) return
   busy.value = true
   try {
     await axios.delete(route('kv.posts.public.delete', { post: kv.postId }))

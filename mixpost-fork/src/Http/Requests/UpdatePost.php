@@ -43,6 +43,9 @@ class UpdatePost extends PostFormRequest
                 datetime: $this->scheduledAt() ? Util::convertTimeToUTC($this->scheduledAt()) : null,
                 status: null,
             );
+
+            // KV Emsland: jede Änderung zählt für die Sortierung der Entwürfe, auch wenn nur Text oder Bilder neu sind
+            $this->post->touch();
         });
     }
 }

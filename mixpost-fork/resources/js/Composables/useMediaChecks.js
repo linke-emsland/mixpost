@@ -1,3 +1,4 @@
+import { t } from '@/Kv/sprache'
 // KV Emsland: hints for images and videos depending on the Instagram format (feed / story / reel).
 // The server reads size, JPEG quality and colour profile once on upload (media.kv);
 // for videos without that data the browser reads the size from the video itself.
@@ -59,19 +60,19 @@ const commonImageChecks = f => {
   if (f.qualitaet && f.qualitaet < 85) {
     out.push({
       level: 'warn',
-      text: `Already compressed (JPEG ~${f.qualitaet} %) – Instagram compresses it again. Export as JPEG with 90 %.`
+      text: t('Already compressed (JPEG ~{q} %) – Instagram compresses it again. Export as JPEG with 90 %.', { q: f.qualitaet })
     })
   }
   if (f.profil && !/srgb/i.test(f.profil)) {
     out.push({
       level: 'warn',
-      text: `Colour profile “${f.profil}” – Instagram converts to sRGB, colours may look dull. Export as sRGB.`
+      text: t('Colour profile “{p}” – Instagram converts to sRGB, colours may look dull. Export as sRGB.', { p: f.profil })
     })
   }
   if (f.format === 'png') {
     out.push({
       level: 'info',
-      text: 'PNG – Instagram turns it into a JPEG anyway. JPEG 90 % keeps the file small (max. 5 MB).'
+      text: t('PNG – Instagram turns it into a JPEG anyway. JPEG 90 % keeps the file small (max. 5 MB).')
     })
   }
   return out
@@ -83,13 +84,13 @@ const verticalChecks = (f, what) => {
   if (Math.abs(ratio - VERTICAL) / VERTICAL > 0.03) {
     out.push({
       level: 'warn',
-      text: `${px(f)} is not 9:16 – Instagram adds bars or crops the ${what}. Export at 1080 × 1920 px.`
+      text: t('{size} is not 9:16 – Instagram adds bars or crops the {what}. Export at 1080 × 1920 px.', { size: px(f), what: { story: 'Story', reel: 'Reel' }[what] || what })
     })
   }
   if (f.breite < 1080) {
     out.push({
       level: 'warn',
-      text: `Only ${f.breite} px wide – Instagram scales the ${what} up, which makes it blurry. Use 1080 × 1920 px.`
+      text: t('Only {w} px wide – Instagram scales the {what} up, which makes it blurry. Use 1080 × 1920 px.', { w: f.breite, what: { story: 'Story', reel: 'Reel' }[what] || what })
     })
   }
   return out
@@ -102,7 +103,7 @@ export const checkItem = (item, index, list, format) => {
   const out = []
 
   if (format === 'reel' && !video) {
-    out.push({ level: 'warn', text: 'Reels are videos – this image will not be part of the reel.' })
+    out.push({ level: 'warn', text: t('Reels are videos – this image will not be part of the reel.') })
     return out
   }
 
@@ -117,16 +118,16 @@ export const checkItem = (item, index, list, format) => {
     if (!video && f.breite < 1440) {
       out.push({
         level: 'warn',
-        text: `Only ${px(f)} – Instagram scales feed images up to 1440 px wide, which makes edges blurry and pixelated. Export at 1440 × 1800 px.`
+        text: t('Only {size} – Instagram scales feed images up to 1440 px wide, which makes edges blurry and pixelated. Export at 1440 × 1800 px.', { size: px(f) })
       })
     }
     if (video && f.breite < 1080) {
-      out.push({ level: 'warn', text: `Only ${f.breite} px wide – the video will look blurry. Use at least 1080 px.` })
+      out.push({ level: 'warn', text: t('Only {w} px wide – the video will look blurry. Use at least 1080 px.', { w: f.breite }) })
     }
     if (ratio < FEED_MIN_RATIO * 0.99) {
-      out.push({ level: 'warn', text: `${px(f)} is taller than 4:5 – Instagram crops it to 4:5 in the feed.` })
+      out.push({ level: 'warn', text: t('{size} is taller than 4:5 – Instagram crops it to 4:5 in the feed.', { size: px(f) }) })
     } else if (ratio > FEED_MAX_RATIO * 1.01) {
-      out.push({ level: 'warn', text: `${px(f)} is wider than 1.91:1 – Instagram crops it in the feed.` })
+      out.push({ level: 'warn', text: t('{size} is wider than 1.91:1 – Instagram crops it in the feed.', { size: px(f) }) })
     }
     if (index > 0) {
       const first = facts(list[0])
@@ -135,7 +136,7 @@ export const checkItem = (item, index, list, format) => {
         if (Math.abs(ratio - r0) / r0 > 0.02) {
           out.push({
             level: 'warn',
-            text: 'Different shape than item 1 – Instagram crops every slide of a carousel to the shape of the first one.'
+            text: t('Different shape than item 1 – Instagram crops every slide of a carousel to the shape of the first one.')
           })
         }
       }
@@ -164,10 +165,10 @@ export default function useMediaChecks(media, format) {
     const postHints = []
     const videos = list.filter(item => item.is_video).length
     if (fmt === 'reel' && list.length && (videos !== 1 || list.length !== 1)) {
-      postHints.push('A reel needs exactly one video.')
+      postHints.push(t('A reel needs exactly one video.'))
     }
     if (fmt === 'feed' && list.length > 20) {
-      postHints.push('A carousel can have at most 20 items.')
+      postHints.push(t('A carousel can have at most 20 items.'))
     }
 
     return {

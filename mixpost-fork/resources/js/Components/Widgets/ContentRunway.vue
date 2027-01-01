@@ -1,4 +1,5 @@
 <script setup>
+import { t } from '@/Kv/sprache'
 import { computed, ref } from 'vue'
 import { router, usePage } from '@inertiajs/vue3'
 import debounce from 'lodash/debounce'
@@ -91,14 +92,14 @@ const daysLabel = computed(() => {
   const count = props.runway.runway_days
 
   if (isFirstRun.value) {
-    return 'Plan your first post'
+    return t('Plan your first post')
   }
 
   if (count === 0) {
-    return 'Out of content'
+    return t('Out of content')
   }
 
-  return plural(count, '1 day of content left', ':count days of content left')
+  return plural(count, t('1 day of content left'), t(':count days of content left'))
 })
 
 // Three days is the point where a gap stops being something you can fix this afternoon.

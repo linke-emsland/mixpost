@@ -70,3 +70,25 @@ Alles, was für den KV Emsland geändert wurde – wichtig für spätere Mixpost
 - Components/Post/PostItem.vue, Components/Calendar/CalendarPostItem.vue – Abzeichen Story/Reel
 - Pages/KvSeries.vue – Format Feed/Story
 - neu: Composables/useMediaChecks.js, Components/Kv/KvFormat.vue
+
+## Deutsch, Pop-ups, Sortierung, Löschen (01.01.2027)
+- neu: kv-sprache.js (Vite-Plugin: setzt beim Bauen $t('…') in Vorlagen ein und leitet date-fns auf Kv/datum.js um), vite.config.js – Plugin eingetragen
+- neu: resources/js/Kv/sprache.js, Kv/de.js (Wörterliste), Kv/datum.js
+- resources/js/app.js – $t, Sprache beim Start und nach jedem Seitenwechsel
+- Components/Util/Notifications.vue – Meldungen werden übersetzt
+- Skripttexte mit t(): Pages/Posts/CreateEdit.vue, Pages/KvProfiles.vue, Pages/KvSeries.vue, Pages/KvUsers.vue,
+  Components/Widgets/AttentionBar.vue, ContentRunway.vue, ConsistencyHeatmap.vue, Components/Kv/KvPreview.vue,
+  KvComments.vue, KvPostActions.vue, KvDueDate.vue, KvFormat.vue, KvProjectFiles.vue, KvPublicLink.vue,
+  Components/Media/MediaCloud.vue, MediaLibraryFilters.vue, UploadProgressItem.vue, AddMedia.vue, Components/Post/PostTags.vue,
+  PostForm.vue, Components/Package/Editor.vue, Components/DataDisplay/SelectableBar.vue, Composables/useMediaChecks.js,
+  Components/Calendar/Month/Weekdays.vue, Components/Calendar/Week/Weekdays.vue
+- Components/Profile/Preferences.vue – Sprachauswahl Deutsch/English
+- src/Util.php, src/Http/Resources/PostResource.php – deutsches Datum und 24 Stunden bei Sprache Deutsch
+- neu: Components/Kv/KvPopups.vue, KvPopupText.vue, Pages/KvHinweise.vue, Icons/Megaphone.vue; Layouts/Default.vue – Pop-ups
+- Components/Sidebar/SidebarAdmin.vue – Horizon raus, Pop-ups rein
+- Pages/KvUsers.vue – Spalte „Zuletzt da“
+- src/Http/Controllers/PostsController.php – Sortierung Geplant / Entwürfe / Veröffentlicht
+- src/Http/Requests/UpdatePost.php – touch() bei jeder Änderung (für die Sortierung)
+- Pages/Posts/Index.vue – dicke Linie zwischen den Blöcken
+- Components/Kv/KvPostActions.vue – Papierkorb zum Löschen
+

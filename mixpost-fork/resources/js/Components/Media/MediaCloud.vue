@@ -1,4 +1,5 @@
 <script setup>
+import { t } from '@/Kv/sprache'
 // KV Emsland: tidy up the project-file cloud – see what is old or big, delete what is no longer needed.
 // Nothing is deleted automatically.
 import { computed, onMounted, ref } from 'vue'
@@ -63,7 +64,7 @@ const markBiggerThan = mb => {
 
 const remove = async paths => {
   if (!paths.length) return
-  if (!confirm(`Delete ${paths.length} item(s) from the cloud? This cannot be undone here.`)) return
+  if (!confirm(t('Delete {n} item(s) from the cloud? This cannot be undone here.', { n: paths.length }))) return
 
   deleting.value = true
   try {

@@ -1,4 +1,5 @@
 <script setup>
+import { t } from '@/Kv/sprache'
 import { ref, onMounted, onUnmounted, computed, watch } from 'vue'
 import { Link, usePage } from '@inertiajs/vue3'
 import emitter from '@/Services/emitter'
@@ -75,7 +76,7 @@ const open = (variant, message, button, group = null) => {
   toasts.value.push({
     id,
     variant,
-    message: message.replace(/\n/g, '<br />'),
+    message: String(message).split('\n').map(zeile => t(zeile)).join('<br />'),
     button: button || null,
     group
   })

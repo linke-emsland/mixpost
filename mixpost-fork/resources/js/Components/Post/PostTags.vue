@@ -233,7 +233,7 @@ const store = () => {
             <template #icon>
               <PlusIcon />
             </template>
-            <span class="min-w-0 truncate">Create "{{ searchText.trim() }}"</span>
+            <span class="min-w-0 truncate">{{ $t('Create "{name}"', { name: searchText.trim() }) }}</span>
           </DropdownItem>
         </div>
       </template>

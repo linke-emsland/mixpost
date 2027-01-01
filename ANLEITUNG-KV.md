@@ -33,7 +33,7 @@ Der erste Build dauert ein paar Minuten (Node lädt die Pakete für die Oberflä
   - Bild anklicken → groß, rechts daneben Kommentare zu genau diesem Bild. Maus über dem Bild → Nummer und Dateiname.
   - Vorschau zählt Zeichen (2.200) und Hashtags (Instagram erlaubt seit Dez. 2025 nur noch 5).
   - Am Handy: Kommentare über das Sprechblasen-Symbol oben rechts (mit Anzahl), Schließen mit ×.
-  - Unten: *Update group*, *Mark as posted*, *Copy caption*, *Share now* (bei Collab erst ein Hinweis, welche Profile einzuladen sind).
+  - Unten: Papierkorb, *Gruppe informieren*, *Als gepostet markieren*, *Text kopieren*, *Jetzt teilen* (bei Collab erst ein Hinweis, welche Profile einzuladen sind).
 - **Public link** (Editor, unter Project files bzw. Sharepic): „Create public link“ erzeugt eine zufällige Adresse
   `…/view/<32 Zeichen>` und kopiert sie. Ohne Login sichtbar: Titel, Status, Termin, Profile, Text, Bilder mit
   Dateinamen, Kommentare (auch die an Bildern). Gäste können nichts ändern und nicht kommentieren; Projektdateien
@@ -75,13 +75,29 @@ Der erste Build dauert ein paar Minuten (Node lädt die Pakete für die Oberflä
   Nachricht in die Standardgruppe.
 - **Kalender** zeigt jetzt auch Entwürfe (= alle unsere Beiträge mit Due date).
 - **Media Library**: Uploads; „Stock“ = Links zu Unsplash, Pexels, Lissi.
-- **Admin Console** (Benutzermenü oben rechts, nur für den Admin = zuerst angelegter Benutzer „kvemsland“,
-  oder die Adressen in `KV_ADMIN_EMAILS`): *Users*, *Status*, *Logs*, *Laravel Horizon*.
+- **Admin-Konsole** (Benutzermenü oben rechts, nur für den Admin = zuerst angelegter Benutzer „kvemsland“,
+  oder die Adressen in `KV_ADMIN_EMAILS`): *Nutzer\*innen*, *Pop-ups*, *Status*, *Logs*. Horizon (Übersicht über die
+  Hintergrundaufgaben) steht nicht mehr im Menü, läuft aber weiter und ist für den Admin unter `/<HORIZON_PATH>` erreichbar.
+  - *Nutzer\*innen*: Spalte „Zuletzt da“ (Tabelle `kv_nutzer`, höchstens alle 5 Minuten aktualisiert).
+  - *Pop-ups* (Tabellen `kv_hinweise`, `kv_hinweis_gesehen`): jedes aktive Pop-up sieht jede Person einmal beim nächsten
+    Öffnen; nach langer Pause nur die 3 neuesten (`Nutzer::HOECHSTENS`), die älteren gelten dann als gesehen. Neue Konten
+    bekommen nur Pop-ups, die nach ihrem Anlegen entstanden sind. Ein Update bringt sein Pop-up als Migration mit
+    (Feld `schluessel`, damit es nur einmal entsteht; Beispiel `2027_01_01_000001_kv_sprache_und_hinweise.php`).
   - *Users*: Liste; „Add user“ mit Vorname, Nachname, E-Mail; „New password“; „Delete“ (Beiträge bleiben).
     Das Passwort wird zufällig erzeugt und **nur einmal** angezeigt („Copy login details“), gespeichert wird nur
     der Hash. Persönlich oder privat weitergeben, nicht in eine Gruppe. Ändern unter *My Settings*.
 
-„Share now“ braucht **https** oder **localhost** und einen Browser mit Teilen-Dialog
+- **Sprache**: Standard Deutsch, pro Person umstellbar unter *Meine Einstellungen → Sprache* (`kv_nutzer.sprache`).
+  Die Texte im Code bleiben Englisch wie bei Mixpost; die deutsche Fassung steht in `mixpost-fork/resources/js/Kv/de.js`.
+  Das Vite-Plugin `mixpost-fork/kv-sprache.js` setzt beim Bauen in allen Vue-Vorlagen `$t('…')` für jeden Text ein,
+  der in `de.js` steht – neue Texte also einfach dort ergänzen. Im Skript: `t('Text')` aus `@/Kv/sprache`.
+  Datumsangaben (date-fns) werden auf Deutsch über `Kv/datum.js` formatiert, auf dem Server über `Util::dateTimeFormat`.
+- **Posts-Liste**: sortiert in drei Blöcken mit dicker Linie dazwischen – Geplant (nächster Termin oben, Überfälliges
+  ganz oben), Entwürfe (zuletzt geändert oben; zählt Speichern, Kommentare, Projektdateien), Veröffentlicht (neuestes oben).
+- **Löschen im Editor**: Papierkorb unten links, Sicherheitsabfrage, danach zurück zur Post-Liste
+  (`DELETE /kv/posts/{post}`).
+
+„Jetzt teilen“ braucht **https** oder **localhost** und einen Browser mit Teilen-Dialog
 (Chrome/Edge unter Windows, Handy). Über `http://<IP>` gibt es eine Meldung, der Text wird trotzdem kopiert.
 
 ## Webhook an n8n

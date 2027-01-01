@@ -29,6 +29,9 @@ class TeilenServiceProvider extends ServiceProvider
             }
         }
 
+        // Sprache der Person und „zuletzt da“ – für alle Seiten der Oberfläche
+        $this->app['router']->pushMiddlewareToGroup('web', \KvEmsland\MixpostTeilen\Http\Middleware\Sprache::class);
+
         $this->loadRoutesFrom(__DIR__.'/../routes/web.php');
 
         // Horizon nur für den Admin – erst nach allen anderen Providern setzen, damit nichts es überschreibt
@@ -80,6 +83,8 @@ class TeilenServiceProvider extends ServiceProvider
             'cloud' => \KvEmsland\MixpostTeilen\Support\Cloud::aktiv(),
             'reminder_default' => (int) config('kv-teilen.vorwarnung_minuten'),
             'is_admin' => \KvEmsland\MixpostTeilen\Support\Admin::ist(auth()->user()),
+            'locale' => \KvEmsland\MixpostTeilen\Support\Nutzer::sprache(auth()->user()),
+            'popups' => \KvEmsland\MixpostTeilen\Support\Nutzer::offeneHinweise(auth()->user()),
             'calendar' => [
                 'url' => (string) config('kv-teilen.kalender_url'),
                 'areas' => config('kv-teilen.kalender_bereiche'),

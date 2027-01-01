@@ -5,6 +5,7 @@ use Inovector\Mixpost\Http\Middleware\Auth as MixpostAuth;
 use Inovector\Mixpost\Http\Middleware\HandleInertiaRequests;
 use KvEmsland\MixpostTeilen\Http\Controllers\BeitragController;
 use KvEmsland\MixpostTeilen\Http\Controllers\CloudController;
+use KvEmsland\MixpostTeilen\Http\Controllers\HinweiseController;
 use KvEmsland\MixpostTeilen\Http\Controllers\IdeenApiController;
 use KvEmsland\MixpostTeilen\Http\Controllers\OeffentlichController;
 use KvEmsland\MixpostTeilen\Http\Controllers\ProfilesController;
@@ -47,6 +48,26 @@ Route::middleware(['web', MixpostAuth::class, HandleInertiaRequests::class, NurA
         Route::delete('{user}', [UsersController::class, 'destroy'])->whereNumber('user')->name('delete');
     });
 
+// Admin-Konsole → Pop-ups (nur Admin)
+Route::middleware(['web', MixpostAuth::class, HandleInertiaRequests::class, NurAdmin::class])
+    ->prefix('admin/popups')
+    ->name('kv.popups.')
+    ->group(function () {
+        Route::get('/', [HinweiseController::class, 'index'])->name('index');
+        Route::post('/', [HinweiseController::class, 'store'])->name('store');
+        Route::put('{popup}', [HinweiseController::class, 'update'])->whereNumber('popup')->name('update');
+        Route::delete('{popup}', [HinweiseController::class, 'destroy'])->whereNumber('popup')->name('delete');
+    });
+
+// Für alle: Pop-ups gesehen, Sprache wählen
+Route::middleware(['web', MixpostAuth::class])
+    ->prefix('kv')
+    ->name('kv.')
+    ->group(function () {
+        Route::post('popups/seen', [HinweiseController::class, 'gesehen'])->name('popups.seen');
+        Route::post('language', [HinweiseController::class, 'sprache'])->name('language');
+    });
+
 // JSON für den Editor: Kommentare, Gruppe benachrichtigen, als gepostet markieren
 Route::middleware(['web', MixpostAuth::class])
     ->prefix('kv/posts/{post}')
@@ -57,6 +78,7 @@ Route::middleware(['web', MixpostAuth::class])
         Route::delete('comments/{kommentar}', [BeitragController::class, 'kommentarLoeschen'])->whereUuid('post')->whereNumber('kommentar')->name('comments.delete');
         Route::post('notify-group', [BeitragController::class, 'update'])->whereUuid('post')->middleware('throttle:6,1')->name('notify');
         Route::post('posted', [BeitragController::class, 'gepostet'])->whereUuid('post')->name('posted');
+        Route::delete('/', [BeitragController::class, 'loeschen'])->whereUuid('post')->name('delete');
         Route::get('public-link', [OeffentlichController::class, 'status'])->whereUuid('post')->name('public');
         Route::post('public-link', [OeffentlichController::class, 'anlegen'])->whereUuid('post')->name('public.create');
         Route::delete('public-link', [OeffentlichController::class, 'abschalten'])->whereUuid('post')->name('public.delete');

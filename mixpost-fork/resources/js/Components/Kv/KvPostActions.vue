@@ -11,6 +11,10 @@ import PrimaryButton from '@/Components/Button/PrimaryButton.vue'
 import SecondaryButton from '@/Components/Button/SecondaryButton.vue'
 import TertiaryButton from '@/Components/Button/TertiaryButton.vue'
 import PaperAirplaneIcon from '@/Icons/PaperAirplaneMini.vue'
+import TrashIcon from '@/Icons/Trash.vue'
+import ConfirmationModal from '@/Components/Modal/ConfirmationModal.vue'
+import DangerButton from '@/Components/Button/DangerButton.vue'
+import { t } from '@/Kv/sprache'
 
 const props = defineProps({
   form: { type: Object, required: true },
@@ -137,7 +141,7 @@ const share = async () => {
     } else if (e.name === 'NotAllowedError') {
       notify('error', 'The browser blocked the share dialog. Please click "Share now" again.')
     } else {
-      notify('error', 'Sharing failed: ' + e.message)
+      notify('error', t('Sharing failed: {error}', { error: e.message }))
     }
   } finally {
     sharing.value = false
@@ -158,6 +162,20 @@ const togglePosted = async value => {
   } catch (e) {
     notify('error', e)
   }
+}
+
+/* ---------- Delete ---------- */
+const deleteDialog = ref(false)
+const deleting = ref(false)
+
+const deletePost = () => {
+  deleting.value = true
+  router.delete(route('kv.posts.delete', { post: kv.postId }), {
+    onFinish: () => {
+      deleting.value = false
+      deleteDialog.value = false
+    }
+  })
 }
 
 /* ---------- Update group ---------- */
@@ -187,10 +205,22 @@ const notifyGroup = async () => {
       <div
         v-if="kv?.posted"
         class="mr-auto min-w-0 truncate text-sm text-fg-success font-medium"
-        :title="kv.postedBy ? 'Posted by ' + kv.postedBy : 'Posted'"
+        :title="kv.postedBy ? t('Posted by {name}', { name: kv.postedBy }) : t('Posted')"
       >
-        ✓<span class="hidden md:inline"> Posted{{ kv.postedBy ? ' by ' + kv.postedBy : '' }}</span>
+        ✓<span class="hidden md:inline"> {{ kv.postedBy ? t('Posted by {name}', { name: kv.postedBy }) : t('Posted') }}</span>
       </div>
+
+      <TertiaryButton
+        v-if="saved"
+        v-tooltip="'Delete post'"
+        size="md"
+        class="px-2.5! text-fg-error!"
+        :class="{ 'mr-auto': !kv?.posted }"
+        aria-label="Delete post"
+        @click="deleteDialog = true"
+      >
+        <TrashIcon />
+      </TertiaryButton>
 
       <TertiaryButton v-if="saved && kv.n8nActive" size="md" class="px-2.5! sm:px-4!" @click="groupDialog = true">
         <span class="sm:hidden">Group</span><span class="hidden sm:inline">Update group</span>
@@ -258,12 +288,24 @@ const notifyGroup = async () => {
       </template>
     </DialogModal>
 
+    <ConfirmationModal :show="deleteDialog" variant="danger" @close="deleteDialog = false">
+      <template #header>Delete post</template>
+      <template #body>Are you sure you want to delete this post?</template>
+      <template #footer>
+        <TertiaryButton @click="deleteDialog = false">Cancel</TertiaryButton>
+        <DangerButton class="ml-xs" :is-loading="deleting" :disabled="deleting" @click="deletePost">Delete</DangerButton>
+      </template>
+    </ConfirmationModal>
+
     <DialogModal :show="groupDialog" max-width="md" @close="groupDialog = false">
       <template #header>Update group</template>
       <template #body>
         <p class="text-sm mb-s">
-          Sends a message with the link to this post to the Telegram group of
-          <strong>{{ selectedProfiles[0] ? '@' + selectedProfiles[0].handle : 'the social media group' }}</strong>.
+          <template v-if="selectedProfiles[0]">
+            Sends a message with the link to this post to the Telegram group of
+            <strong>@{{ selectedProfiles[0].handle }}</strong>.
+          </template>
+          <template v-else>Sends a message with the link to this post to the social media group.</template>
         </p>
         <textarea
           v-model="note"

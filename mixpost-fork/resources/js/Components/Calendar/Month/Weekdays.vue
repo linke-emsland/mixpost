@@ -24,8 +24,8 @@ const items = computed(() => {
       :key="index"
       class="p-s border-r last:border-r-0 border-border text-center text-fg-neutral-secondary font-medium uppercase text-sm"
     >
-      <span class="hidden sm:block">{{ item.name }}</span>
-      <span class="block sm:hidden">{{ item.name_short }}</span>
+      <span class="hidden sm:block">{{ $t(item.name) }}</span>
+      <span class="block sm:hidden">{{ $t(item.name).charAt(0) }}</span>
     </div>
   </div>
 </template>

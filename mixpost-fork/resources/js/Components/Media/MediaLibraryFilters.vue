@@ -153,7 +153,7 @@ const clear = () => {
     <DropdownSelect
       size="sm"
       placement="bottom-end"
-      :label="SORT_LABELS[filters.sort]"
+      :label="$t(SORT_LABELS[filters.sort])"
       aria-label="Sort by"
       hidden-label-on-small-screen
     >

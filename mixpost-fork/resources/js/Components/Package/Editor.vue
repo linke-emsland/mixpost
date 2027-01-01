@@ -1,4 +1,5 @@
 <script setup>
+import { t } from '@/Kv/sprache'
 import {ref, onMounted, onUnmounted, useAttrs, watch} from "vue";
 import {useEditor, EditorContent} from '@tiptap/vue-3'
 import useEditorHelper from "@/Composables/useEditor";
@@ -39,7 +40,7 @@ const editor = useEditor({
     extensions: [...defaultExtensions, ...[
         History,
         Placeholder.configure({
-            placeholder: props.placeholder,
+            placeholder: t(props.placeholder),
         }),
         Typography.configure({
             openDoubleQuote: false,

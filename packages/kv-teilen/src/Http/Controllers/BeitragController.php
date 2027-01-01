@@ -151,4 +151,12 @@ class BeitragController extends Controller
 
         return response()->json(['gepostet' => true, 'gepostet_von' => $name]);
     }
+
+    /** Papierkorb im Editor: löschen wie in der Liste, danach zurück zur Post-Liste. */
+    public function loeschen(string $post)
+    {
+        $this->finde($post)->delete();
+
+        return redirect()->route('mixpost.posts.index', [], 303)->with('success', 'Post deleted');
+    }
 }

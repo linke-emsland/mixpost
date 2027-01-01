@@ -120,7 +120,7 @@ const insert = () => {
           </template>
         </TertiaryButton>
 
-        <PrimaryButton @click="insert">Insert {{ selectedItems.length }} items</PrimaryButton>
+        <PrimaryButton @click="insert">{{ $t('Insert {n} items', { n: selectedItems.length }) }}</PrimaryButton>
       </template>
     </template>
   </DialogModal>

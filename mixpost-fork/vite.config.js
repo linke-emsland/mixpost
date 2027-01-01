@@ -3,6 +3,7 @@ import laravel from 'laravel-vite-plugin'
 import vue from '@vitejs/plugin-vue'
 import tailwindcss from '@tailwindcss/vite'
 import DefineOptions from 'unplugin-vue-define-options/vite'
+import kvSprache from './kv-sprache.js'
 import fs from 'fs'
 import path from 'path'
 import { homedir } from 'os'
@@ -57,6 +58,7 @@ export default defineConfig(({ _command, mode }) => {
   return {
     publicDir: 'vendor/mixpost',
     plugins: [
+      kvSprache(),
       laravel({
         input: 'resources/js/app.js',
         publicDirectory: 'resources/dist',

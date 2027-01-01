@@ -11,6 +11,7 @@ import { ZiggyVue } from 'ziggy-js';
 import tooltip from '@/Directives/tooltip'
 import AuthenticatedLayout from '@/Layouts/Authenticated.vue';
 import {router} from "@inertiajs/vue3";
+import {t, setzeSprache} from '@/Kv/sprache';
 
 const appName = window.document.getElementsByTagName('title')[0]?.innerText || 'Mixpost';
 
@@ -26,7 +27,13 @@ createInertiaApp({
         return page;
     },
     setup({el, App, props, plugin}) {
-        return createApp({render: () => h(App, props)})
+        // KV Emsland: Sprache der Person (Standard Deutsch)
+        setzeSprache(props.initialPage?.props?.kv?.locale);
+
+        const app = createApp({render: () => h(App, props)});
+        app.config.globalProperties.$t = t;
+
+        return app
             .use(plugin)
             .directive('tooltip', tooltip)
             .use(ZiggyVue)
@@ -43,6 +50,14 @@ let stale = false;
 window.addEventListener('popstate', () => {
     stale = true;
 });
+
+// KV Emsland: Sprache nach jedem Seitenwechsel übernehmen (z. B. nach dem Umstellen)
+const spracheAus = (event) => {
+    const locale = event.detail.page?.props?.kv?.locale;
+    if (locale) setzeSprache(locale);
+};
+router.on('success', spracheAus);
+router.on('navigate', spracheAus);
 
 router.on('navigate', (event) => {
     const page = event.detail.page;

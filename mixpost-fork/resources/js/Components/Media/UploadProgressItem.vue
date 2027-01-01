@@ -1,4 +1,5 @@
 <script setup>
+import { t } from '@/Kv/sprache'
 import { computed } from 'vue'
 import XIcon from '@/Icons/XMarkMini.vue'
 import ArrowPathIcon from '@/Icons/ArrowPathMini.vue'
@@ -36,18 +37,18 @@ const isPreparing = computed(() => props.status === 'uploading' && props.phase =
 
 const statusText = computed(() => {
   if (isPreparing.value) {
-    return 'Preparing…'
+    return t('Preparing…')
   }
 
   switch (props.status) {
     case 'pending':
-      return 'Waiting…'
+      return t('Waiting…')
     case 'uploading':
       return `${props.progress}%`
     case 'complete':
       return 'Complete'
     case 'error':
-      return props.error || 'Upload failed'
+      return props.error ? t(props.error) : t('Upload failed')
     default:
       return ''
   }

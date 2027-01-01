@@ -1,4 +1,5 @@
 <script setup>
+import { t } from '@/Kv/sprache'
 // KV Emsland: comments on a post. Without mediaId: all comments (image ones marked "Image n").
 // With mediaId: only the comments on that image (used next to the enlarged image).
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
@@ -23,8 +24,8 @@ const list = ref(null)
 // "Image 2" – or, once the image is gone, "Image 2 (removed) · bild-2.jpg" (number/name as last known)
 const imageLabel = comment => {
   const index = props.media.findIndex(item => Number(item.id) === Number(comment.media_id))
-  if (index > -1) return `Image ${index + 1}`
-  const label = `Image${comment.media_nr ? ' ' + comment.media_nr : ''} (removed)`
+  if (index > -1) return t('Image {n}', { n: index + 1 })
+  const label = comment.media_nr ? t('Image {n} (removed)', { n: comment.media_nr }) : t('Image (removed)')
   return comment.media_name ? `${label} · ${comment.media_name}` : label
 }
 
@@ -66,7 +67,7 @@ const send = async () => {
 }
 
 const remove = async comment => {
-  if (!confirm('Delete this comment?')) {
+  if (!confirm(t('Delete this comment?'))) {
     return
   }
 

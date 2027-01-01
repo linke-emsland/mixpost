@@ -49,11 +49,20 @@ class Util
     {
         $format = $datetime->year === now($tz)->year ? 'M j, '.self::timeFormat() : 'M j, Y, '.self::timeFormat();
 
+        // KV Emsland: auf Deutsch „4. Jan., 18:00“
+        if (app()->getLocale() === 'de') {
+            $format = $datetime->year === now($tz)->year ? 'j. M, H:i' : 'j. M Y, H:i';
+        }
+
         return $datetime->tz($tz ?: Settings::get('timezone'))->translatedFormat($format);
     }
 
     public static function timeFormat(): string
     {
+        if (app()->getLocale() === 'de') {
+            return 'H:i'; // KV Emsland: auf Deutsch immer 24 Stunden
+        }
+
         return Settings::get('time_format') == 24 ? 'H:i' : 'h:ia';
     }
 

@@ -1,4 +1,5 @@
 <script setup>
+import { t } from '@/Kv/sprache'
 // KV Emsland: the post's due date (Mixpost's scheduled time of a draft). Reminders go out before it.
 import { computed, ref } from 'vue'
 import { usePage } from '@inertiajs/vue3'
@@ -28,9 +29,9 @@ const reminderMinutes = computed(() => {
 
 const reminderText = computed(() => {
   const m = reminderMinutes.value
-  if (!m) return 'The group gets a message at this time.'
+  if (!m) return t('The group gets a message at this time.')
   const lead = m < 60 ? `${m} min` : `${Number.isInteger(m / 60) ? m / 60 : (m / 60).toFixed(1)} h`
-  return `The group gets a reminder ${lead} before and a message at this time.`
+  return t('The group gets a reminder {lead} before and a message at this time.', { lead })
 })
 
 const picker = ref(false)

@@ -84,6 +84,9 @@ const onListScroll = (event) => {
     isListScrolled.value = event.target.scrollTop > 0;
 }
 
+// KV Emsland: Blöcke in der Reihenfolge, in der der Server sortiert
+const block = item => ({ SCHEDULED: 0, PUBLISHING: 0, DRAFT: 1, PUBLISHED: 2 })[item.status] ?? 3;
+
 const {notify} = useNotifications();
 const confirmationDeletion = ref(false);
 
@@ -198,7 +201,13 @@ const deletePosts = () => {
         </div>
 
         <ul role="list" class="divide-y divide-border">
-          <template v-for="item in posts.data" :key="item.id">
+          <template v-for="(item, index) in posts.data" :key="item.id">
+            <!-- KV Emsland: dicke Linie zwischen Geplant, Entwürfen und Veröffentlichten -->
+            <li
+              v-if="index > 0 && block(item) !== block(posts.data[index - 1])"
+              role="presentation"
+              class="w-max min-w-full h-[3px] kv-block-linie"
+            />
             <PostItem
               :item="item"
               :filter="posts.filter"
@@ -244,3 +253,10 @@ const deletePosts = () => {
     </template>
   </ConfirmationModal>
 </template>
+
+<style scoped>
+.kv-block-linie {
+  background: var(--color-fg-neutral-secondary);
+  opacity: 0.45;
+}
+</style>

@@ -40,7 +40,7 @@ watch(
     >
       <div class="flex items-center justify-between gap-base">
         <span class="text-fg-neutral-secondary text-xs font-medium">
-          {{ shownCount }} {{ shownCount === 1 ? 'item' : 'items' }} selected
+          {{ $t(shownCount === 1 ? '{n} item selected' : '{n} items selected', { n: shownCount }) }}
         </span>
         <GhostButton size="xs" @click="$emit('close')">
           Clear selection

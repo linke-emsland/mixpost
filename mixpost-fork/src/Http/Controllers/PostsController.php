@@ -29,9 +29,19 @@ class PostsController extends Controller
 {
     public function index(Request $request): AnonymousResourceCollection|Response
     {
+        // KV Emsland: nach Zeit sortiert, in drei Blöcken – Geplant (das Nächste oben, Überfälliges ganz oben),
+        // Entwürfe (zuletzt geändert oben: Speichern, Kommentar, Projektdatei), Veröffentlicht (das Neueste oben).
+        // Filter blenden nur aus, Reihenfolge und Blöcke bleiben.
+        $aktivitaet = 'GREATEST(mixpost_posts.updated_at,'
+            .' COALESCE((SELECT MAX(k.created_at) FROM kv_kommentare k WHERE k.post_id = mixpost_posts.id), mixpost_posts.updated_at),'
+            .' COALESCE((SELECT MAX(s.updated_at) FROM kv_beitragsstatus s WHERE s.post_id = mixpost_posts.id), mixpost_posts.updated_at))';
+
         $posts = PostQuery::apply($request)
-            ->latest()
-            ->latest('id')
+            ->orderByRaw('CASE mixpost_posts.status WHEN 1 THEN 0 WHEN 0 THEN 1 WHEN 2 THEN 2 ELSE 3 END')
+            ->orderByRaw('CASE WHEN mixpost_posts.status = 1 THEN mixpost_posts.scheduled_at END ASC')
+            ->orderByRaw('CASE WHEN mixpost_posts.status = 0 THEN '.$aktivitaet.' END DESC')
+            ->orderByRaw('CASE WHEN mixpost_posts.status NOT IN (0, 1) THEN COALESCE(mixpost_posts.published_at, mixpost_posts.updated_at) END DESC')
+            ->orderByDesc('mixpost_posts.id')
             ->paginate(20)
             ->onEachSide(1)
             ->withQueryString();

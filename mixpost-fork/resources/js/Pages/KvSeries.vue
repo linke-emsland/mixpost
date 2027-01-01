@@ -1,4 +1,5 @@
 <script setup>
+import { t } from '@/Kv/sprache'
 // KV Emsland: posts that come back regularly, e.g. "every 25th: dates for Lingen for next month".
 // Mixpost creates the posts some weeks ahead; their sharepics come from the calendar tool.
 import { computed, reactive, ref } from 'vue'
@@ -85,7 +86,7 @@ const toggleActive = item => {
 }
 
 const remove = item => {
-  if (confirm(`Delete "${item.name}"? Future posts that nobody has touched yet are deleted too.`)) {
+  if (confirm(t('Delete "{name}"? Future posts that nobody has touched yet are deleted too.', { name: item.name }))) {
     router.delete(route('kv.series.delete', { serie: item.id }), { preserveScroll: true })
   }
 }
@@ -97,11 +98,11 @@ const toggleTag = id => {
 
 const rhythmText = item =>
   item.rhythmus === 'woechentlich'
-    ? `Every ${WEEKDAYS[item.wochentag - 1]}, ${item.uhrzeit}`
-    : `Every month on the ${item.monatstag === 0 ? 'last day' : item.monatstag + '.'}, ${item.uhrzeit}`
+    ? t('Every {day}, {time}', { day: t(WEEKDAYS[item.wochentag - 1]), time: item.uhrzeit })
+    : t('Every month on the {day}, {time}', { day: item.monatstag === 0 ? t('last day') : item.monatstag + '.', time: item.uhrzeit })
 
 const periodText = item =>
-  `${item.bezug === 'naechster' ? 'next' : 'current'} ${item.zeitraum === 'woche' ? 'week' : 'month'} · ${props.bereiche[item.bereich] || item.bereich}${item.format === 'story' ? ' · Story' : ''}`
+  `${t((item.bezug === 'naechster' ? 'next ' : 'current ') + (item.zeitraum === 'woche' ? 'week' : 'month'))} · ${props.bereiche[item.bereich] || item.bereich}${item.format === 'story' ? ' · Story' : ''}`
 
 const profileHandles = ids => {
   const all = usePage().props.kv?.profiles || []
@@ -190,7 +191,7 @@ const profileHandles = ids => {
               <option value="woechentlich">Every week</option>
             </Select>
             <Select v-if="form.rhythmus === 'woechentlich'" v-model.number="form.wochentag" class="w-40">
-              <option v-for="(day, i) in WEEKDAYS" :key="day" :value="i + 1">on {{ day }}</option>
+              <option v-for="(day, i) in WEEKDAYS" :key="day" :value="i + 1">{{ $t('on {day}', { day: $t(day) }) }}</option>
             </Select>
             <Select v-else v-model.number="form.monatstag" class="w-40">
               <option v-for="d in 28" :key="d" :value="d">on the {{ d }}.</option>
@@ -243,7 +244,7 @@ const profileHandles = ids => {
         <div class="grid gap-s sm:grid-cols-2">
           <label class="block">
             <span class="text-xs font-medium text-fg-neutral-secondary">Reminder (hours before)</span>
-            <Input v-model="reminderHours" type="number" min="0" step="0.5" :placeholder="`default: ${standard_vorwarnung / 60}`" class="w-full mt-xxs" />
+            <Input v-model="reminderHours" type="number" min="0" step="0.5" :placeholder="t('default {hours}', { hours: standard_vorwarnung / 60 + ' h' })" class="w-full mt-xxs" />
           </label>
           <label class="block">
             <span class="text-xs font-medium text-fg-neutral-secondary">Create posts how many days ahead</span>

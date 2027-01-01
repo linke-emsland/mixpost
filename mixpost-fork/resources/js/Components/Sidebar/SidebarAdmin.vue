@@ -7,7 +7,7 @@ import Slash from '@/Icons/Slash.vue'
 import UsersIcon from '@/Icons/UserGroup.vue'
 import InformationCircleIcon from '@/Icons/InformationCircle.vue'
 import DocumentIcon from '@/Icons/Document.vue'
-import QueueListIcon from '@/Icons/QueueList.vue'
+import MegaphoneIcon from '@/Icons/Megaphone.vue'
 </script>
 <template>
   <div class="group/sidebar w-full h-full flex flex-col border-r border-border">
@@ -28,21 +28,16 @@ import QueueListIcon from '@/Icons/QueueList.vue'
           </template>
           Users
         </MenuItem>
+        <MenuItem :url="route('kv.popups.index')" :active="$page.component === 'KvHinweise'">
+          <template #icon>
+            <MegaphoneIcon />
+          </template>
+          Pop-ups
+        </MenuItem>
       </MenuGroupBody>
 
       <MenuGroupHeader class="mt-base mb-s">System</MenuGroupHeader>
       <MenuGroupBody>
-        <MenuItem
-          v-if="$page.props.app.horizon_path"
-          :url="`/${$page.props.app.horizon_path}/dashboard`"
-          :external="true"
-          external-target="_blank"
-        >
-          <template #icon>
-            <QueueListIcon />
-          </template>
-          Laravel Horizon
-        </MenuItem>
         <MenuItem
           :url="route('mixpost.system.status')"
           :active="$page.component === 'System/Status'"

@@ -41,7 +41,7 @@ const choose = value => {
         </button>
       </div>
       <span class="text-xs text-fg-neutral-secondary">
-        {{ FORMATS[current].help }} · {{ FORMATS[current].recommend }}
+        {{ $t(FORMATS[current].help) }} · {{ $t(FORMATS[current].recommend) }}
       </span>
     </div>
     <div v-if="autoNote" class="mt-xxs text-xs text-fg-neutral-secondary">{{ autoNote }}</div>

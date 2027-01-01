@@ -73,7 +73,7 @@ const { insertEmoji, focusEditor } = useEditor()
                   {{ checks.flagged }} of {{ item.media.length }} {{ item.media.length === 1 ? 'item needs' : 'items need' }}
                   attention (hover the <b>!</b>).
                 </template>
-                <span class="block text-fg-neutral-secondary">Recommended: {{ checks.recommend }}</span>
+                <span class="block text-fg-neutral-secondary">Recommended: {{ $t(checks.recommend) }}</span>
               </span>
             </div>
 

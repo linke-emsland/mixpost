@@ -1,4 +1,5 @@
 <script setup>
+import { t } from '@/Kv/sprache'
 // KV Emsland layout: labels left · profiles, caption, due date and preview in the middle · comments right.
 import { computed, onMounted, reactive, provide, ref, watch } from 'vue'
 import { Head, useForm, router } from '@inertiajs/vue3'
@@ -102,7 +103,7 @@ const media = computed(() => original.value?.content?.[0]?.media || [])
 // Instagram shares a single video as a reel. As long as nobody chose the format by hand,
 // follow the content: one video → reel; anything else that was a reel → feed.
 const formatAutoNote = computed(() =>
-  !form.kv.format_manual && form.kv.format === 'reel' ? 'Set automatically – Instagram shares a single video as a reel.' : ''
+  !form.kv.format_manual && form.kv.format === 'reel' ? t('Set automatically – Instagram shares a single video as a reel.') : ''
 )
 watch(
   () => media.value.map(item => `${item.id}:${item.is_video ? 1 : 0}`).join(','),
